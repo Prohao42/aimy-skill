@@ -8,6 +8,7 @@ from typing import Dict, Optional
 
 import requests
 
+from tools.http_client import build_url
 from tools.log_utils import get_logger
 
 logger = get_logger("open_redirect")
@@ -60,11 +61,11 @@ def check(
 
     for redirect_param in params_to_test:
         for payload in REDIRECT_PAYLOADS:
-            test_url = url
-            if "?" in url:
-                test_url = f"{url}&{redirect_param}={payload}"
-            else:
-                test_url = f"{url}?{redirect_param}={payload}"
+            # build_url keeps the payload in the carrier the caller asked for:
+            # ``injecting()`` in tools/injection_points.py rewrites the outgoing
+            # request, which only works when the value travels as a named
+            # parameter rather than a hand-concatenated query string.
+            test_url = build_url(url, redirect_param, payload)
 
             try:
                 r = sess.get(test_url, timeout=timeout, allow_redirects=False)

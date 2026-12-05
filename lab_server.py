@@ -3,8 +3,24 @@ import hashlib
 import hmac
 import json
 import re
+from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
+
+# Stored-XSS lab state (per-process; bench starts a fresh server).
+_STORED: list = []
+_CLEAN_STORED: list = []
+# Stored-SSTI lab state.
+_SSTI_STORED: list = []
+_SSTI_CLEAN: list = []
+
+_ARITH = re.compile(r"\{\{\s*(\d+)\s*\*\s*(\d+)\s*\}\}")
+
+
+def _render_arith(text):
+    """Minimal jinja-style evaluator so stored paths can be proven exploitable."""
+    return _ARITH.sub(lambda m: str(int(m.group(1)) * int(m.group(2))), text)
+
 
 # Hardened lab: 25 endpoints (DVWA-style + obfuscation/context/POST contracts)
 # /sqli_error   : error-based SQLi (MySQL)
@@ -54,12 +70,78 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _send_json(self, obj, code=200):
+        data = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         p = urlparse(self.path).path
         q = parse_qs(urlparse(self.path).query)
         v = q.get(
             "id", q.get("q", q.get("cmd", q.get("name", q.get("file", q.get("url", ["7"])))))
         )[0]
+
+        if p in ("/", "/index"):
+            return self._send(
+                200,
+                "<html><body>"
+                '<a href="/sqli_cookie?id=1">item</a>'
+                '<a href="/sqli_header?id=1">geo</a>'
+                '<a href="/sqli_error?id=1">product</a>'
+                '<form action="/xss_reflect" method="GET"><input name="q"></form>'
+                "</body></html>",
+            )
+
+        # --- OpenAPI surface lab: one spec with an over-permissive operation,
+        # one spec where every operation is really protected ---
+        if p == "/v3/api-docs":
+            return self._send_json(
+                {
+                    "openapi": "3.0.0",
+                    "info": {"title": "lab", "version": "1"},
+                    "paths": {
+                        "/api/users/{id}": {
+                            "get": {
+                                "security": [{"bearer": []}],
+                                "parameters": [
+                                    {"name": "id", "in": "path", "schema": {"type": "integer"}}
+                                ],
+                            }
+                        },
+                        "/api/public/status": {"get": {"summary": "health"}},
+                        "/api/admin": {"get": {"security": [{"bearer": []}]}},
+                    },
+                }
+            )
+        if p == "/secure/v3/api-docs":
+            return self._send_json(
+                {
+                    "openapi": "3.0.0",
+                    "info": {"title": "lab-secure", "version": "1"},
+                    "paths": {
+                        "/api/users/{id}": {
+                            "get": {
+                                "security": [{"bearer": []}],
+                                "parameters": [
+                                    {"name": "id", "in": "path", "schema": {"type": "integer"}}
+                                ],
+                            }
+                        }
+                    },
+                }
+            )
+        if p.startswith("/api/users/"):
+            return self._send_json({"id": 1, "email": "lab@example.com", "role": "admin"})
+        if p == "/api/public/status":
+            return self._send_json({"status": "ok", "version": "1.2.3"})
+        if p == "/api/admin":
+            return self._send_json({"error": "unauthorized"}, code=401)
+        if p == "/secure/api/users/1":
+            return self._send_json({"error": "unauthorized"}, code=401)
 
         if p == "/sqli_error":
             if "'" in v:
@@ -142,6 +224,81 @@ class H(BaseHTTPRequestHandler):
         if p == "/nosql":
             return self._send(200, "normal")
 
+        # --- carrier matrix lab: the vulnerable value never comes from the query ---
+        if p == "/sqli_cookie":
+            raw_cookie = self.headers.get("Cookie", "") or ""
+            m = re.search(r"(?:^|;\s*)uid=([^;]*)", raw_cookie)
+            cookie_val = unquote(m.group(1)) if m else ""
+            if "'" in cookie_val:
+                return self._send(500, "You have an error in your SQL syntax near '' at line 1")
+            return self._send(200, "Welcome back")
+
+        if p == "/sqli_header":
+            xff = self.headers.get("X-Forwarded-For", "") or ""
+            if "'" in xff:
+                return self._send(500, "You have an error in your SQL syntax near '' at line 1")
+            return self._send(200, "geo: unknown")
+
+        if p == "/clean_cookie":
+            return self._send(200, "Welcome back")
+
+        if p == "/redirect":
+            nxt = q.get("next", q.get("url", [""]))[0]
+            if "evil.com" in nxt:
+                self.send_response(302)
+                self.send_header("Location", nxt)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            return self._send(200, "ok")
+
+        if p == "/clean_redirect":
+            return self._send(200, "ok")
+
+        if p == "/redirect_cookie":
+            raw_cookie = self.headers.get("Cookie", "") or ""
+            m = re.search(r"(?:^|;\s*)next=([^;]*)", raw_cookie)
+            nxt = unquote(m.group(1)) if m else ""
+            if "evil.com" in nxt:
+                self.send_response(302)
+                self.send_header("Location", nxt)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            return self._send(200, "ok")
+
+        if p == "/xss_store":
+            return self._send(
+                200,
+                "<html><body>"
+                + "".join("<div>%s</div>" % item for item in _STORED)
+                + "</body></html>",
+            )
+
+        if p == "/clean_store":
+            return self._send(
+                200,
+                "<html><body>"
+                + "".join("<div>%s</div>" % escape(item, quote=True) for item in _CLEAN_STORED)
+                + "</body></html>",
+            )
+
+        if p == "/ssti_store":
+            return self._send(
+                200,
+                "<html><body>"
+                + "".join("<div>%s</div>" % _render_arith(item) for item in _SSTI_STORED)
+                + "</body></html>",
+            )
+
+        if p == "/clean_store_ssti":
+            return self._send(
+                200,
+                "<html><body>"
+                + "".join("<div>%s</div>" % item for item in _SSTI_CLEAN)
+                + "</body></html>",
+            )
+
         if p == "/nosqli_get":
             if "$ne" in v or "$gt" in v or "$regex" in v:
                 return self._send(200, "x" * 120 + "operator-bypass")
@@ -219,6 +376,22 @@ class H(BaseHTTPRequestHandler):
 
         if p == "/clean_deser":
             return self._send(200, "ok")
+
+        if p == "/xss_store":
+            _STORED.append(parse_qs(body).get("comment", [""])[0])
+            return self._send(200, "saved")
+
+        if p == "/clean_store":
+            _CLEAN_STORED.append(parse_qs(body).get("comment", [""])[0])
+            return self._send(200, "saved")
+
+        if p == "/ssti_store":
+            _SSTI_STORED.append(parse_qs(body).get("name", [""])[0])
+            return self._send(200, "saved")
+
+        if p == "/clean_store_ssti":
+            _SSTI_CLEAN.append(parse_qs(body).get("name", [""])[0])
+            return self._send(200, "saved")
 
         if p == "/nosql":
             try:

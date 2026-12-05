@@ -28,7 +28,11 @@ def test_manifest_exposes_commands_and_arguments():
     assert payload == build_manifest()
 
     commands = {item["name"]: item for item in payload["commands"]}
-    assert len(commands) == 91
+    # Rows grow as commands are added; the invariant is that the CLI, the
+    # manifest and the MCP server all expose the same set (payload == above).
+    assert len(commands) >= 92
+    assert "pointscan" in commands
+    assert "sqlcheck" in commands
     args = {item["name"]: item for item in commands["sqlcheck"]["parameters"]}
     assert args["url"]["required"] is True
     assert args["param"]["required"] is False

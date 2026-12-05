@@ -12,7 +12,7 @@ import aimy_mcp.server as srv  # noqa: E402
 def test_mcp_lists_only_executable_commands():
     tools = asyncio.run(srv.list_tools())
     names = {t.name for t in tools}
-    assert len(tools) == 104
+    assert len(tools) >= 105
     assert {"sqlcheck", "poja", "waf", "auto", "doctor", "kali-connect"} <= names
     assert "kali" not in names
 

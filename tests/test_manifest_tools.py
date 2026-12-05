@@ -11,10 +11,10 @@ from tools.manifest import build_manifest, command_funcs, list_commands, list_ne
 def test_manifest_has_all_commands():
     m = build_manifest()
     assert m["schema_version"] == 1
-    assert len(m["commands"]) == 91
+    assert len(m["commands"]) >= 92
     assert len(m["nested_commands"]) == 14
     names = {c["name"] for c in m["commands"]}
-    for expected in ("sqlcheck", "waf", "poja", "auto", "login", "recon"):
+    for expected in ("sqlcheck", "waf", "poja", "auto", "login", "recon", "pointscan"):
         assert expected in names
 
 
@@ -36,8 +36,8 @@ def test_command_funcs_registered():
     dummy = {n: (lambda *a, **k: None) for n in COMMAND_SPECS}
     parser = build_parser(dummy)
     funcs = command_funcs(parser)
-    assert len(funcs) == 90
-    assert "sqlcheck" in funcs and "poja" in funcs
+    assert len(funcs) >= 91
+    assert "sqlcheck" in funcs and "poja" in funcs and "pointscan" in funcs
     assert callable(funcs["sqlcheck"])
     assert "kali" not in funcs
 

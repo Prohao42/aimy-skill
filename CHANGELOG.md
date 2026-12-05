@@ -1,5 +1,52 @@
 # Changelog
 
+## [3.8.0] - 2026-12-06
+
+注入点矩阵（carrier matrix）版本：同一条注入链补齐 cookie / header / JSON / path 载体，
+并把矩阵从"单点手动"推进到"全站自动铺开"。
+
+### 主要变更
+- **新增 `tools/injection_points.py`**: 统一注入点模型（`InjectionPoint`）与透明注入
+  （`injecting`）。检测器一行不改，只要把 `param` 从 query 搬到 cookie / header /
+  JSON body / path 段即可复跑，掩盖在非 query 载体里的注入点由此可见。
+- **新增 `pointscan` 命令**: `classes × points` 矩阵扫描。默认枚举 query、会话 cookie、
+  猜测 cookie 名（uid/id/user/role/is_admin/debug）、8 个信任头与 path 段，
+  命中结果每条带 `point`（如 `cookie:uid`），可直接写进报告。
+- **bench 支持载体维度**: profile 新增 `carrier` / `carrier_name` 字段，
+  内置靶场扩展 `/sqli_cookie`、`/sqli_header`、`/clean_cookie` 三个用例，
+  同一 sqli 检测器在 cookie 与 XFF 载体上均被验证。
+- **新增 `tools/second_order_xss.py` + `xss-store` 命令**: 存储型 XSS 两阶段检测——
+  先写 marker 证存储链路通，再存 marker 标记的 payload 判二次渲染是否未转义；
+  `escaped=true` 表示存进去了但被转义（判定为安全），不会把"没存进去"误报成漏洞。
+- **新增 `tools/surface_matrix.py` + `surface-matrix` 命令**: 全站自动铺开——
+  crawl 页面/链接/表单 → 去重成 `(url, param, method)` → 按参数风险排序
+  （`*id`/`page`/`path` 优先）→ 逐个跑载体矩阵；`max-endpoints × max-points × classes`
+  三段预算可控，命中带 `url/param/point` 三要素。
+- **`pointscan --all-params`**: 单 URL 多参数逐个跑矩阵；cookie/header/path 载体与参数名
+  无关，同一载体上的重复命中自动折叠并写进 `notes`，避免报告噪音。
+- **开放重定向接入矩阵**: `open_redirect` 改为走 `build_url`（原先手工拼 query 字符串，
+  载体注入对它完全失效），现可由 `pointscan --classes open_redirect` 在 cookie /
+  header 载体上检测。
+- **新增 `tools/second_order_ssti.py` + `ssti-store` 命令**: 存储型模板注入。
+  复用 store/fetch 两阶段，判定改为**随机操作数算式**（写入 `{{A*B}}` 再看是否返回乘积），
+  固定算式会被页面里已有的数字骗成误报；命中时给出 `engine`（jinja2/freemarker/
+  thymeleaf/erb/velocity/smarty）。
+- **新增 `tools/api_surface.py` + `api-surface` 命令**: OpenAPI/Swagger 面枚举 +
+  匿名访问判定。拉 spec → 枚举操作 → 用**无 cookie 的新会话**逐个请求，
+  只把「spec 声明要鉴权、匿名却返回 JSON」记为漏洞；`public` / `protected` 分开返回，
+  HTTP 登录页、空 JSON、302 均不计。写方法默认不探测以免产生状态。
+  同时修掉 `urljoin` 把带 query 的 `/secure` 当文件名、导致探测到根路径错误 spec 的误报。
+- **文档**: `AGENTS.md` 路由表与注入点矩阵/存储型 XSS/存储型 SSTI/OpenAPI 面/全站铺开用法，
+  命令口径统一为 96 条。
+
+### 验证
+- 内置靶场 **37 用例 · 25 TP / 12 TN / 0 FP / 0 FN**，覆盖 13 类漏洞
+  （含 3 个载体检出/负对照、2 个存储型 XSS、2 个存储型 SSTI、3 个开放重定向、
+  2 个 OpenAPI 面）。
+- `tests/test_injection_points.py` 22 用例、`tests/test_second_order_xss.py` 6 用例、
+  `tests/test_second_order_ssti.py` 7 用例、`tests/test_surface_matrix.py` 8 用例、
+  `tests/test_api_surface.py` 11 用例（含子路径部署回归）。
+
 ## [3.7.6] - 2026-11-26
 
 Agent 接入、真实靶场验收与检测可靠性版本。

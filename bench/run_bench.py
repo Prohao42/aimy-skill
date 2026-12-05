@@ -26,17 +26,22 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tools import (  # noqa: E402
+    api_surface,  # noqa: E402
     cmdi_detector,
     deserialization_detector,
     jwt_detector,
     lfi_scanner,
     nosqli_detector,
+    open_redirect,  # noqa: E402
     sql_injection,
     ssrf_detector,
     ssti_detector,
     xss_detector,
 )
 from tools._session import make_session  # noqa: E402
+from tools.injection_points import InjectionPoint, injecting  # noqa: E402
+from tools.second_order_ssti import check as stored_ssti_check  # noqa: E402
+from tools.second_order_xss import check as stored_xss_check  # noqa: E402
 
 DETECTORS = {
     "sqli": sql_injection.check,
@@ -48,6 +53,12 @@ DETECTORS = {
     "ssrf": ssrf_detector.check,
     "jwt": jwt_detector.check,
     "deser": deserialization_detector.check,
+    "xss_stored": stored_xss_check,
+    "ssti_stored": stored_ssti_check,
+    "open_redirect": open_redirect.check,
+    "api_surface": lambda url, param=None, sess=None, timeout=10.0, **kw: api_surface.check(
+        url, sess=sess, timeout=timeout, **kw
+    ),
 }
 
 BENIGN_VALUE = {
@@ -88,8 +99,16 @@ def run_case(case, sess, timeout):
     accepted = inspect.signature(fn).parameters
     kwargs = {key: value for key, value in kwargs.items() if key in accepted}
     effective_timeout = case.get("timeout", timeout)
+    carrier = (case.get("carrier") or "").strip()
     try:
-        r = fn(url, case["param"], sess=sess, timeout=effective_timeout, **kwargs)
+        if carrier:
+            # Same detector, different carrier: the payload is moved into a
+            # cookie / header / JSON field / path segment before sending.
+            point = InjectionPoint(kind=carrier, name=case.get("carrier_name") or case["param"])
+            with injecting(sess, point, case["param"]):
+                r = fn(url, case["param"], sess=sess, timeout=effective_timeout, **kwargs)
+        else:
+            r = fn(url, case["param"], sess=sess, timeout=effective_timeout, **kwargs)
         return bool(r.get("vulnerable")), r.get("type", ""), None
     except Exception as e:
         return False, "", "%s: %s" % (type(e).__name__, str(e)[:80])

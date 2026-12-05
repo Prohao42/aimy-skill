@@ -13,7 +13,7 @@
 <p><strong>维护状态：持续维护中</strong></p>
 项目可以继续更新了，兄弟们
 
-<p>当前版本 v3.7.6：强化 Agent 接入、MCP 错误协议、真实靶场验收与检测误报控制。欢迎提交 Issue / PR。</p>
+<p>当前版本 v3.8.0：注入点矩阵（cookie/header/JSON/path 六载体）、全站自动铺开、存储型 XSS/SSTI、OpenAPI 未授权面。欢迎提交 Issue / PR。</p>
 <div align="center">
     <a href="https://aimy-skill.netlify.app/"><b>🌐 官网</b></a> •
     <a href="#-核心优势"><b>✨ 优势</b></a> •
@@ -26,7 +26,7 @@
 <br>
 
 <div align="center">
-    <img src="https://img.shields.io/badge/version-3.7.6-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
+    <img src="https://img.shields.io/badge/version-3.8.0-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
     <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="python">
     <img src="https://img.shields.io/badge/modules-149-orange?style=for-the-badge" alt="modules">
     <img src="https://img.shields.io/badge/skills-104-8B5CF6?style=for-the-badge" alt="skills">
@@ -99,7 +99,7 @@ python -m venv .venv
 
 ```bash
 python -m build --wheel
-pip install dist/aimy_skill-3.7.6-py3-none-any.whl
+pip install dist/aimy_skill-3.8.0-py3-none-any.whl
 ```
 
 安装后先运行能力自检，确认依赖、Kali、Playwright、OOB 和目录权限：
@@ -269,7 +269,7 @@ aimy-skill 提供两种输出模式，可通过 `--mode` 参数或环境变量 `
                     └──────┬───────┘
                            │
                     ┌──────▼───────┐
-                    │   CLI 入口    │   ← 91 命令 · 数据驱动分发
+                    │   CLI 入口    │   ← 96 命令 · 数据驱动分发
                     │  (main.py)   │
                     └──────┬───────┘
                            │
@@ -343,7 +343,7 @@ aimy-skill 提供两种输出模式，可通过 `--mode` 参数或环境变量 `
 
 | 角色                      | 价值                                       |
 | ------------------------- | ------------------------------------------ |
-| **渗透测试工程师**  | 91 命令覆盖全攻击链，自动化报告           |
+| **渗透测试工程师**  | 96 命令覆盖全攻击链，自动化报告           |
 | **AI Agent 开发者** | 统一接口 + JSON 输出 + 104 Skill，即插即用 |
 | **安全研究员**      | 深度武器化模块 + WAF 绕过引擎              |
 | **CTF 选手**        | 全链路工具包，快速验证漏洞                 |

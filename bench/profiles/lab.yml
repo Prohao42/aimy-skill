@@ -31,3 +31,25 @@ cases:
   - {name: clean_ssrf,  vuln_class: ssrf,  level: any, path: /clean_ssrf,  param: url,  expected: false, timeout: 1, note: 抓取失败, 必须 TN}
   - {name: jwt_clean,   vuln_class: jwt,   level: any, path: /jwt_clean,  param: token, expected: false, note: 强密钥 JWT, 必须 TN}
   - {name: clean_deser, vuln_class: deser, level: any, path: /clean_deser, param: data, expected: false, method: POST, note: 正常反序列化响应, 必须 TN}
+
+  # --- carrier matrix: the vulnerable value lives outside the query string ---
+  - {name: sqli_cookie, vuln_class: sqli, level: any, path: /sqli_cookie, param: id, expected: true, carrier: cookie, carrier_name: uid, note: "注入点仅在 Cookie: uid, query 传参无效"}
+  - {name: sqli_header, vuln_class: sqli, level: any, path: /sqli_header, param: id, expected: true, carrier: header, carrier_name: X-Forwarded-For, note: "注入点仅在 X-Forwarded-For 头"}
+  - {name: clean_cookie, vuln_class: sqli, level: any, path: /clean_cookie, param: id, expected: false, carrier: cookie, carrier_name: uid, note: "Cookie 承载但服务端安全, 必须 TN"}
+
+  # --- stored XSS: write then re-render on a second request ---
+  - {name: xss_stored, vuln_class: xss_stored, level: any, path: /xss_store, param: comment, expected: true, method: POST, note: "存储后二次渲染未转义"}
+  - {name: clean_store, vuln_class: xss_stored, level: any, path: /clean_store, param: comment, expected: false, method: POST, note: "存储后 HTML 转义, 必须 TN"}
+
+  # --- open redirect: query carrier vs cookie carrier ---
+  - {name: redirect_query, vuln_class: open_redirect, level: any, path: /redirect, param: next, expected: true, note: "next 参数直接进 Location"}
+  - {name: redirect_cookie, vuln_class: open_redirect, level: any, path: /redirect_cookie, param: next, expected: true, carrier: cookie, carrier_name: next, note: "跳转目标取自 Cookie: next, query 传参无效"}
+  - {name: clean_redirect, vuln_class: open_redirect, level: any, path: /clean_redirect, param: next, expected: false, note: "不跳转, 必须 TN"}
+
+  # --- stored SSTI: write then render through a template engine ---
+  - {name: ssti_stored, vuln_class: ssti_stored, level: any, path: /ssti_store, param: name, expected: true, method: POST, note: "存储后 jinja 风格求值"}
+  - {name: clean_store_ssti, vuln_class: ssti_stored, level: any, path: /clean_store_ssti, param: name, expected: false, method: POST, note: "存储后原样输出不求值, 必须 TN"}
+
+  # --- OpenAPI surface: spec declares auth, anonymous read still works ---
+  - {name: api_surface_unauth, vuln_class: api_surface, level: any, path: /v3/api-docs, param: x, expected: true, note: "spec 声明鉴权的接口匿名可读"}
+  - {name: clean_api_surface, vuln_class: api_surface, level: any, path: /secure, param: x, expected: false, note: "spec 下全部接口 401, 必须 TN"}

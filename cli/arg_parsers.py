@@ -462,6 +462,78 @@ def build_parser(dispatchers: dict) -> argparse.ArgumentParser:
     _add_url_arg(p, default_param="q")
     p.set_defaults(func=dispatchers["hpp"])
 
+    p = sub.add_parser(
+        "pointscan",
+        help="注入点矩阵扫描 (query/cookie/header/json/path × sqli/xss/ssti/cmdi/lfi/nosqli)",
+    )
+    _add_url_arg(p, default_param=None)
+    p.add_argument(
+        "--classes",
+        default="",
+        help="逗号分隔检测类: sqli,xss,ssti,cmdi,lfi,nosqli (默认全部)",
+    )
+    p.add_argument(
+        "--points",
+        default="",
+        help="逗号分隔注入点: query,form,json,cookie,header,path (默认自动枚举)",
+    )
+    p.add_argument(
+        "--max-points", dest="max_points", type=int, default=20, help="最多测试的注入点数量"
+    )
+    p.add_argument(
+        "--all-params",
+        dest="all_params",
+        action="store_true",
+        help="URL 里所有 query 参数逐个跑矩阵(默认只测 --param 或首个参数)",
+    )
+    p.set_defaults(func=dispatchers["pointscan"])
+
+    p = sub.add_parser(
+        "surface-matrix",
+        help="全站载体矩阵 (爬取发现面 → 每个参数跑 pointscan 的六载体检测)",
+    )
+    p.add_argument("url")
+    p.add_argument("--classes", default="", help="逗号分隔检测类 (默认 sqli,xss)")
+    p.add_argument("--points", default="", help="逗号分隔注入点 (默认自动枚举)")
+    p.add_argument(
+        "--max-endpoints", dest="max_endpoints", type=int, default=15, help="最多测试多少个参数点"
+    )
+    p.add_argument(
+        "--max-points", dest="max_points", type=int, default=6, help="每个参数最多试几个载体"
+    )
+    p.add_argument("--max-pages", dest="max_pages", type=int, default=20, help="爬取页面上限")
+    p.set_defaults(func=dispatchers["surface-matrix"])
+
+    p = sub.add_parser(
+        "xss-store",
+        help="存储型XSS检测 (写入后二次渲染, 先证存储链路再做转义判定)",
+    )
+    _add_url_arg(p, default_param="comment")
+    p.add_argument("--store-url", dest="store_url", default="", help="写入端点(默认同 url)")
+    p.add_argument("--fetch-url", dest="fetch_url", default="", help="二次渲染端点(默认同 url)")
+    p.add_argument("--json-body", dest="as_json", action="store_true", help="以 JSON body 提交")
+    p.set_defaults(func=dispatchers["xss-store"])
+
+    p = sub.add_parser(
+        "ssti-store",
+        help="存储型SSTI检测 (写入后模板渲染, 用随机算式乘积判定求值)",
+    )
+    _add_url_arg(p, default_param="name")
+    p.add_argument("--store-url", dest="store_url", default="", help="写入端点(默认同 url)")
+    p.add_argument("--fetch-url", dest="fetch_url", default="", help="渲染端点(默认同 url)")
+    p.add_argument("--json-body", dest="as_json", action="store_true", help="以 JSON body 提交")
+    p.set_defaults(func=dispatchers["ssti-store"])
+
+    p = sub.add_parser(
+        "api-surface",
+        help="OpenAPI/Swagger 面枚举 + 匿名访问判定 (spec 声明要鉴权却返回数据)",
+    )
+    p.add_argument("url")
+    p.add_argument(
+        "--max-operations", dest="max_operations", type=int, default=40, help="最多探测的接口数"
+    )
+    p.set_defaults(func=dispatchers["api-surface"])
+
     p = sub.add_parser("web-cache", help="Web缓存反解/投毒检测")
     p.add_argument("url")
     p.set_defaults(func=dispatchers["web-cache"])

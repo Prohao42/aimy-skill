@@ -8,10 +8,10 @@
 ```bash
 python main.py <command> [args]      # 命令结果输出结构化 JSON（含 _meta；JSONL 每行均有）
 python main.py --json doctor         # 装后自检：依赖/Kali/浏览器/OOB/目录权限
-python main.py list                  # 列出全部 91 条命令
+python main.py list                  # 列出全部 96 条命令
 python main.py --json manifest       # 命令契约（与 data/tools.json 同 schema）
 python -m tools.export_manifest      # 从运行时解析器再生成 data/tools.json
-python -m aimy_mcp.server            # MCP 接入（90 个可执行顶层命令 + 14 个 kali 子命令 = 104 工具）
+python -m aimy_mcp.server            # MCP 接入（91 个可执行顶层命令 + 14 个 kali 子命令 = 105 工具）
 ```
 
 ## 六步工作流
@@ -28,7 +28,11 @@ python -m aimy_mcp.server            # MCP 接入（90 个可执行顶层命令 
 | 可疑点 | 命令 | 技能文件 `ai-mian/hack-skills/skills/` |
 |---|---|---|
 | 数字 id 参数 | `sqlcheck` / `sqli-weaponize` | `sqli-sql-injection/SKILL.md` |
+| 注入点不在 query（cookie / header / JSON / path） | `pointscan` | 对应注入类 SKILL.md（先定载体再选 payload） |
 | 输出/回显点 | `xsscheck` / `xss-validate` | `xss-cross-site-scripting/SKILL.md` |
+| 留言/评论/资料等写入点 | `xss-store` | `xss-cross-site-scripting/SKILL.md`（存储型） |
+| 邮件模板/报表名/昵称等模板字段 | `ssti-store` | `ssti-server-side-template-injection/SKILL.md`（存储型） |
+| 找到 swagger / api-docs | `api-surface` | `api-authorization-and-bola/SKILL.md` |
 | ping 等命令执行点 | `cmdi` | `cmdi-command-injection/SKILL.md` |
 | 模板渲染点 | `ssti` | `ssti-server-side-template-injection/SKILL.md` |
 | 文件下载/路径参数 | `lfi` | `path-traversal-lfi/SKILL.md` |
@@ -43,6 +47,94 @@ python -m aimy_mcp.server            # MCP 接入（90 个可执行顶层命令 
 
 ```bash
 python main.py poja URL --param id --payload "1' OR 1=1 -- -" [--waf cloudflare] [--session-id <id>]
+```
+
+## 注入点矩阵（同一条注入链，六个载体）
+
+query 里打不出洞，不代表参数没被拼进 SQL / 模板 / 命令——它可能从 cookie、信任头或 JSON body 进来。
+
+```bash
+# 自动枚举 query/cookie(含猜测名)/header/path，逐点跑 sqli/xss/ssti/cmdi/lfi/nosqli
+python main.py --json pointscan "http://TARGET/item?id=1" --param id
+
+# 只打某个面（cookie 注入 / XFF 注入 / JSON body）
+python main.py --json pointscan "http://TARGET/item?id=1" --param id --points cookie --classes sqli
+python main.py --json pointscan "http://TARGET/item?id=1" --param id --points header --classes sqli
+python main.py --json pointscan "http://TARGET/api/redeem" --param coupon --points json --classes sqli
+```
+
+输出里每条命中都带 `point`（`cookie:uid` / `header:X-Forwarded-For` / `path:2`），
+报告时写清"值从哪个载体进来"，这是复现与判定的关键。
+预算控制：`--max-points`（默认 40 个注入点）。
+
+## 存储型 XSS（写入 → 二次渲染）
+
+反射型检测器看不到存储型：payload 存进去，渲染发生在另一个请求（甚至另一个用户）上。
+`xss-store` 先证明存储链路通（写 marker 再读回），再判渲染是否转义，因此不会把"没存进去"误报成漏洞。
+
+```bash
+# 同一端点 POST 写入 / GET 读出（REST 风格）
+python main.py --json xss-store "http://TARGET/comment" --param comment
+
+# 写入与渲染分离的站点分别指定
+python main.py --json xss-store "http://TARGET/" --param comment \
+  --store-url "http://TARGET/api/comment" --fetch-url "http://TARGET/comments"
+
+# 提交 JSON body
+python main.py --json xss-store "http://TARGET/api/comment" --param body --json-body
+```
+
+结果里 `storage_confirmed=true` 才说明写入生效；`escaped=true` 表示存进去了但渲染转义（安全）。
+
+## 存储型 SSTI（写入 → 模板渲染）
+
+和存储型 XSS 同一副骨架，判定换成算术：写入 `{{A*B}}`（A/B 每次运行时随机四位），
+再看二次渲染有没有返回乘积。**随机操作数**是关键——固定用 `7*7` 会被页面里本来就有的 "49" 骗成误报。
+
+```bash
+python main.py --json ssti-store "http://TARGET/profile" --param nickname
+python main.py --json ssti-store "http://TARGET/" --param name \
+  --store-url "http://TARGET/api/profile" --fetch-url "http://TARGET/preview"
+```
+
+结果：`vulnerable=true` 时带 `engine`（`jinja2/twig` / `freemarker` / `thymeleaf` / `erb/ejs` /
+`velocity` / `smarty`）；`storage_confirmed=true` 但无命中表示存进去了但没求值。
+
+## OpenAPI 面枚举 + 匿名访问判定
+
+`leak-scan` 只回答"有没有 swagger"。`api-surface` 往下走：拉 spec → 枚举每个接口 →
+用**不带任何 cookie 的新会话**逐个请求，只把「spec 声明要鉴权、匿名却返回 JSON 数据」记为漏洞。
+
+```bash
+# 给站点根或 api-docs 地址都行（会自动试 8 个常见 spec 路径）
+python main.py --json api-surface "http://TARGET/"
+python main.py --json api-surface "http://TARGET/v3/api-docs" --max-operations 60
+```
+
+返回三组：`findings`（声明鉴权却匿名可读，算洞）、`public`（spec 未声明鉴权，属设计公开，不算洞）、
+`protected`（401/403，正常）。判定只认 JSON 响应体：HTML 登录页、空对象、302 都不算。
+写请求（POST/PUT/PATCH/DELETE）默认不探测，避免在真实目标上产生状态。
+
+## 全站自动铺开（crawl → 每个参数 × 每个载体）
+
+`pointscan` 一次问一个参数；真实目标有几十上百个参数，用 `surface-matrix` 自动铺开：
+爬取页面 / 链接 / 表单 → 去重成 `(url, param, method)` → 逐个跑载体矩阵。
+
+```bash
+# 先小预算探路：15 个参数点 × 每个 6 个载体 × sqli,xss
+python main.py --json surface-matrix "http://TARGET/" --classes sqli,xss --max-endpoints 15 --max-points 6
+
+# 只看面不测（crawl 结果里的 points_found / sources）
+python main.py --json crawl "http://TARGET/" --max-pages 20
+```
+
+输出：`surface.points_found / points_tested / sources`，每条命中带
+`url` / `param` / `point`（载体）三要素。预算 = `max-endpoints × max-points × classes`。
+
+单 URL 多参数时用 `pointscan --all-params`（同载体上的重复命中会自动折叠）：
+
+```bash
+python main.py --json pointscan "http://TARGET/item?id=1&page=2" --all-params --points cookie --classes sqli
 ```
 
 ## 技能库

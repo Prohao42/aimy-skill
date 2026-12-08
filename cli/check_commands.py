@@ -266,6 +266,31 @@ COMMAND_SPECS: Dict[str, CheckSpec] = {
         args=["url"],
         kwargs={"sess": _SESS, "timeout": "timeout", "max_operations": "max_operations"},
     ),
+    "upload-shell": CheckSpec(
+        "tools.upload_shell",
+        "check",
+        args=["url", "param"],
+        kwargs={
+            "sess": _SESS,
+            "timeout": "timeout",
+            "action": "action",
+            "exec_cmd": "exec_cmd",
+        },
+    ),
+    "sqli-rce": CheckSpec(
+        "tools.sqli_rce",
+        "check",
+        args=["url", "param"],
+        kwargs={
+            "sess": _SESS,
+            "timeout": "timeout",
+            "mode": "mode",
+            "path": "path",
+            "write_path": "write_path",
+            "fetch_base": "fetch_base",
+            "dbms": "dbms",
+        },
+    ),
     "pointscan": CheckSpec(
         "tools.point_scan",
         "check",

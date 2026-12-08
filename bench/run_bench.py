@@ -36,6 +36,7 @@ from tools import (  # noqa: E402
     sql_injection,
     ssrf_detector,
     ssti_detector,
+    upload_shell,  # noqa: E402
     xss_detector,
 )
 from tools._session import make_session  # noqa: E402
@@ -59,6 +60,7 @@ DETECTORS = {
     "api_surface": lambda url, param=None, sess=None, timeout=10.0, **kw: api_surface.check(
         url, sess=sess, timeout=timeout, **kw
     ),
+    "upload_shell": upload_shell.check,
 }
 
 BENIGN_VALUE = {

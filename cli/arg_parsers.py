@@ -534,6 +534,35 @@ def build_parser(dispatchers: dict) -> argparse.ArgumentParser:
     )
     p.set_defaults(func=dispatchers["api-surface"])
 
+    p = sub.add_parser(
+        "upload-shell",
+        help="上传绕过→落地WebShell→验证执行 (走完检测到拿访问的整条链)",
+    )
+    _add_url_arg(p, default_param="file")
+    p.add_argument("--action", default="", help="上传处理端点(默认从页面表单解析)")
+    p.add_argument(
+        "--exec-cmd", dest="exec_cmd", default="", help="命中后执行的命令(默认只 echo 随机 marker)"
+    )
+    p.set_defaults(func=dispatchers["upload-shell"])
+
+    p = sub.add_parser(
+        "sqli-rce",
+        help="SQLi→文件读取/写马/命令执行 (LOAD_FILE / INTO OUTFILE / xp_cmdshell)",
+    )
+    _add_url_arg(p, default_param="id")
+    p.add_argument(
+        "--mode", default="auto", choices=["auto", "read", "write", "cmd"], help="利用方向"
+    )
+    p.add_argument("--path", default="/etc/passwd", help="读取的绝对路径")
+    p.add_argument(
+        "--write-path", dest="write_path", default="", help="写入的绝对路径(需可写且 web 可达)"
+    )
+    p.add_argument(
+        "--fetch-base", dest="fetch_base", default="", help="写入后用于 HTTP 验证的站点根"
+    )
+    p.add_argument("--dbms", default="mysql", choices=["mysql", "mssql", "postgresql"])
+    p.set_defaults(func=dispatchers["sqli-rce"])
+
     p = sub.add_parser("web-cache", help="Web缓存反解/投毒检测")
     p.add_argument("url")
     p.set_defaults(func=dispatchers["web-cache"])

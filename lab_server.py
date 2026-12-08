@@ -1,7 +1,10 @@
 import base64
+import email
+import email.policy
 import hashlib
 import hmac
 import json
+import os
 import re
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,8 +16,36 @@ _CLEAN_STORED: list = []
 # Stored-SSTI lab state.
 _SSTI_STORED: list = []
 _SSTI_CLEAN: list = []
+# Upload lab state: filename -> bytes.
+_UPLOADS: dict = {}
+_PHP_EXT = (".php", ".phtml", ".php5", ".pht")
 
 _ARITH = re.compile(r"\{\{\s*(\d+)\s*\*\s*(\d+)\s*\}\}")
+
+
+def _parse_multipart(content_type, body):
+    """Return {field_name: {filename, data}} for a multipart/form-data body."""
+    raw = b"Content-Type: " + content_type.encode() + b"\r\n\r\n" + body
+    message = email.message_from_bytes(raw, policy=email.policy.default)
+    fields = {}
+    for part in message.iter_parts():
+        name = part.get_param("name", header="content-disposition")
+        payload = part.get_payload(decode=True) or b""
+        fields[name] = {"filename": part.get_filename(), "data": payload}
+    return fields
+
+
+def _run_php_like(data, query):
+    """Pretend a stored .php file executes: honour the echo probe only."""
+    text = data.decode("utf-8", errors="replace")
+    assembled = re.search(r"echo\s+'([^']*)'\.'([^']*)'\.'([^']*)'", text)
+    marker = "".join(assembled.groups()) if assembled else ""
+    command = parse_qs(query).get("c", [""])[0]
+    if command.startswith("echo "):
+        return command[5:]
+    if marker:
+        return marker
+    return "executed"
 
 
 def _render_arith(text):
@@ -255,6 +286,15 @@ class H(BaseHTTPRequestHandler):
         if p == "/clean_redirect":
             return self._send(200, "ok")
 
+        if p.startswith("/uploads/"):
+            name = unquote(p[len("/uploads/") :])
+            data = _UPLOADS.get(name)
+            if data is None:
+                return self._send(404, "not found")
+            if name.lower().endswith(_PHP_EXT):
+                return self._send(200, _run_php_like(data, urlparse(self.path).query))
+            return self._send(200, data.decode("utf-8", errors="replace"))
+
         if p == "/redirect_cookie":
             raw_cookie = self.headers.get("Cookie", "") or ""
             m = re.search(r"(?:^|;\s*)next=([^;]*)", raw_cookie)
@@ -348,9 +388,22 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = urlparse(self.path).path
-        body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode(
-            "utf-8", errors="replace"
-        )
+        raw_body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        body = raw_body.decode("utf-8", errors="replace")
+
+        if p in ("/upload", "/upload_strict"):
+            content_type = self.headers.get("Content-Type") or ""
+            if "multipart/form-data" not in content_type:
+                return self._send_json({"error": "multipart required"}, code=400)
+            fields = _parse_multipart(content_type, raw_body)
+            item = fields.get("file") or next(iter(fields.values()), None)
+            if not item or not item.get("filename"):
+                return self._send_json({"error": "no file"}, code=400)
+            name = os.path.basename(item["filename"])
+            if p == "/upload_strict" and not name.lower().endswith((".jpg", ".jpeg", ".png")):
+                return self._send_json({"error": "only images allowed"}, code=403)
+            _UPLOADS[name] = item["data"]
+            return self._send_json({"url": "/uploads/%s" % name, "status": "ok"})
 
         if p == "/sqli_post":
             q = parse_qs(body)

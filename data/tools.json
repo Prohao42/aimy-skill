@@ -12746,6 +12746,209 @@
       "func": "check"
     },
     {
+      "name": "sqli-rce",
+      "description": "SQLi→文件读取/写马/命令执行 (LOAD_FILE / INTO OUTFILE / xp_cmdshell)",
+      "parameters": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "param",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "default": "id"
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "description": "利用方向",
+          "choices": [
+            "auto",
+            "read",
+            "write",
+            "cmd"
+          ],
+          "default": "auto"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": false,
+          "description": "读取的绝对路径",
+          "default": "/etc/passwd"
+        },
+        {
+          "name": "write_path",
+          "type": "string",
+          "required": false,
+          "description": "写入的绝对路径(需可写且 web 可达)",
+          "default": ""
+        },
+        {
+          "name": "fetch_base",
+          "type": "string",
+          "required": false,
+          "description": "写入后用于 HTTP 验证的站点根",
+          "default": ""
+        },
+        {
+          "name": "dbms",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "choices": [
+            "mysql",
+            "mssql",
+            "postgresql"
+          ],
+          "default": "mysql"
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "description": "请求超时秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "ssl_verify",
+          "type": "boolean",
+          "required": false,
+          "description": "启用SSL证书验证(默认关闭)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "认证类型",
+          "choices": [
+            "form",
+            "api",
+            "basic",
+            ""
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_url",
+          "type": "string",
+          "required": false,
+          "description": "认证URL",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_user",
+          "type": "string",
+          "required": false,
+          "description": "认证用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_pass",
+          "type": "string",
+          "required": false,
+          "description": "认证密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_file",
+          "type": "string",
+          "required": false,
+          "description": "会话文件路径(.json)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "required": false,
+          "description": "会话ID(login后复用, 替代--session-file)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "输出格式: json/jsonl",
+          "choices": [
+            "json",
+            "jsonl"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "description": "请求间延迟秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "json",
+          "type": "boolean",
+          "required": false,
+          "description": "仅输出 JSON；进度/日志走 stderr，适合 AI Agent 与 CI",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false,
+          "description": "静默进度输出",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_host",
+          "type": "string",
+          "required": false,
+          "description": "Kali Linux SSH 主机地址",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_port",
+          "type": "integer",
+          "required": false,
+          "description": "Kali SSH 端口",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_user",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_pass",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_key",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 私钥路径",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_local",
+          "type": "boolean",
+          "required": false,
+          "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        }
+      ],
+      "module": "tools.sqli_rce",
+      "func": "check"
+    },
+    {
       "name": "sqli-second-order",
       "description": "二阶SQL注入检测(存储后触发)",
       "parameters": [
@@ -14318,6 +14521,188 @@
           "default": "==SUPPRESS=="
         }
       ]
+    },
+    {
+      "name": "upload-shell",
+      "description": "上传绕过→落地WebShell→验证执行 (走完检测到拿访问的整条链)",
+      "parameters": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "param",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "default": "file"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "description": "上传处理端点(默认从页面表单解析)",
+          "default": ""
+        },
+        {
+          "name": "exec_cmd",
+          "type": "string",
+          "required": false,
+          "description": "命中后执行的命令(默认只 echo 随机 marker)",
+          "default": ""
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "description": "请求超时秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "ssl_verify",
+          "type": "boolean",
+          "required": false,
+          "description": "启用SSL证书验证(默认关闭)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "认证类型",
+          "choices": [
+            "form",
+            "api",
+            "basic",
+            ""
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_url",
+          "type": "string",
+          "required": false,
+          "description": "认证URL",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_user",
+          "type": "string",
+          "required": false,
+          "description": "认证用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_pass",
+          "type": "string",
+          "required": false,
+          "description": "认证密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_file",
+          "type": "string",
+          "required": false,
+          "description": "会话文件路径(.json)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "required": false,
+          "description": "会话ID(login后复用, 替代--session-file)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "description": "输出模式: rookie(详细说明) / veteran(简洁高价值)，默认由 AIMY_MODE 环境变量决定",
+          "choices": [
+            "rookie",
+            "veteran"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "输出格式: json/jsonl",
+          "choices": [
+            "json",
+            "jsonl"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "description": "请求间延迟秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "json",
+          "type": "boolean",
+          "required": false,
+          "description": "仅输出 JSON；进度/日志走 stderr，适合 AI Agent 与 CI",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false,
+          "description": "静默进度输出",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_host",
+          "type": "string",
+          "required": false,
+          "description": "Kali Linux SSH 主机地址",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_port",
+          "type": "integer",
+          "required": false,
+          "description": "Kali SSH 端口",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_user",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_pass",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_key",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 私钥路径",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_local",
+          "type": "boolean",
+          "required": false,
+          "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        }
+      ],
+      "module": "tools.upload_shell",
+      "func": "check"
     },
     {
       "name": "verify",

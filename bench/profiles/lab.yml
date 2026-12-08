@@ -53,3 +53,7 @@ cases:
   # --- OpenAPI surface: spec declares auth, anonymous read still works ---
   - {name: api_surface_unauth, vuln_class: api_surface, level: any, path: /v3/api-docs, param: x, expected: true, note: "spec 声明鉴权的接口匿名可读"}
   - {name: clean_api_surface, vuln_class: api_surface, level: any, path: /secure, param: x, expected: false, note: "spec 下全部接口 401, 必须 TN"}
+
+  # --- upload -> webshell: bypass matrix + marker proof of execution ---
+  - {name: upload_shell, vuln_class: upload_shell, level: any, path: /upload, param: file, expected: true, method: POST, note: "php 上传后 GET 回 marker, 才算拿到访问"}
+  - {name: clean_upload, vuln_class: upload_shell, level: any, path: /upload_strict, param: file, expected: false, method: POST, note: "仅接受图片扩展名, 必须 TN"}

@@ -1,5 +1,31 @@
 # Changelog
 
+## [3.8.1] - 2026-12-08
+
+渗透链版本：检测之后，补上"能不能进"。
+
+### 主要变更
+- **新增 `tools/upload_shell.py` + `upload-shell` 命令**: 上传绕过 → 落地 → 验证执行。
+  六种绕过逐个试（裸 `.php`、双扩展、`.phtml`、`.php5`、`.pht`、`GIF89a` 魔术字节），
+  落点从响应里提取（JSON `url`/`path`、HTML 链接），最后用 `?c=echo <随机marker>`
+  回显证明代码真的执行。payload 里 marker 用字符串拼接，因此"文件存住但没执行"
+  返回原文时不会命中——这是与 `file-upload`（只看上传状态码）的核心区别。
+- **新增 `tools/sqli_rce.py` + `sqli-rce` 命令**: SQLi → 文件读取 / 写马 / 命令执行。
+  `read` 走 UNION 通道带 `LOAD_FILE`/`pg_read_file`/`OPENROWSET`，判定要求文件特征；
+  `write` 走 `INTO OUTFILE`/`DUMPFILE` 后**必须 HTTP 取回**才算落地；
+  `cmd` 先用 `WAITFOR 0s` vs `3s` 证明 SQL 可延时，再跑 `xp_cmdshell` 用时间差确认。
+- **修 `file_upload` 的利用断层**: 原 `deploy_webshell` 硬编码 `/shell.php` 且拼 query，
+  与真实上传流程无关；新命令按表单/端点实际投递。
+- **文档**: `AGENTS.md` 新增「从洞到访问（渗透链）」章节与路由表两行，命令口径 98 条。
+
+### 验证
+- 内置靶场 **39 用例 · 26 TP / 13 TN / 0 FP / 0 FN**，14 类漏洞
+  （新增 `upload_shell` 检出 + `clean_upload` 严格图片白名单负对照）。
+- `tests/test_upload_shell.py` 6 用例：表单解析、落点提取、执行证明、严格过滤与
+  marker 不匹配均不误报。
+- `tests/test_sqli_rce.py` 10 用例：文件特征判定、dbms 分派、写后取回、时间差确认、
+  MSSQL-only 约束、auto 模式编排。
+
 ## [3.8.0] - 2026-12-06
 
 注入点矩阵（carrier matrix）版本：同一条注入链补齐 cookie / header / JSON / path 载体，

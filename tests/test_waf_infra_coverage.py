@@ -9,7 +9,6 @@ Some tests intentionally document current (defective) behaviour with a
 """
 
 import socket as socket_mod
-import types
 from unittest import mock
 
 from tools import http_client as hc
@@ -689,80 +688,53 @@ class TestBuildSslContext:
         assert ctx2.verify_mode != hc.ssl.CERT_NONE
 
 
-class TestGetAesJs:
-    def test_fetches_and_caches(self, monkeypatch):
-        calls = []
-
-        def fake_request(_self, method, url, **kwargs):
-            calls.append((method, url))
-            return (200, {}, "J" * 1200)
-
-        monkeypatch.setattr(hc._RawHttpClient, "request", fake_request)
-        monkeypatch.setattr(hc, "_AES_JS_CACHE", None)
-        body = hc._get_aes_js("https://t/some/page")
-        assert body == "J" * 1200
-        assert calls == [("GET", "https://t/aes.js")]
-        assert hc._get_aes_js("https://t/some/page") == "J" * 1200
-        assert len(calls) == 1
-
-    def test_short_body_not_cached(self, monkeypatch):
-        monkeypatch.setattr(hc._RawHttpClient, "request", lambda *a, **k: (200, {}, "tiny"))
-        monkeypatch.setattr(hc, "_AES_JS_CACHE", None)
-        assert hc._get_aes_js("https://t/") is None
-        assert hc._AES_JS_CACHE is None
-
-    def test_failure_returns_none(self, monkeypatch):
-        def boom(*_a, **_k):
-            raise OSError("no route")
-
-        monkeypatch.setattr(hc._RawHttpClient, "request", boom)
-        monkeypatch.setattr(hc, "_AES_JS_CACHE", None)
-        assert hc._get_aes_js("https://t/") is None
-
-
-CHALLENGE_HTML = 'toNumbers("aa")' + "pad" * 20 + 'toNumbers("bb")' + "pad" * 5 + 'toNumbers("cc")'
-
-JS_OUTPUT_OK = types.SimpleNamespace(stdout="ab" * 16 + "\n", stderr="", returncode=0)
+# H-1 fix: the solver is pure Python now — no aes.js download, no node.
+# _get_aes_js / _AES_JS_CACHE no longer exist; _solve_challenge decrypts
+# the challenge natively. Vectors were generated with the reference
+# slowAES implementation (see tests/test_challenge.py); the first one is
+# the NIST SP 800-38A AES-128-CBC test vector.
+CHALLENGE_KEY = "2b7e151628aed2a6abf7158809cf4f3c"
+CHALLENGE_IV = "000102030405060708090a0b0c0d0e0f"
+CHALLENGE_CT = "7649abac8119b246cee98e9b12e9197d8964e0b149c10b7b682e6e39aaeb731c"
+CHALLENGE_COOKIE = "6bc1bee22e409f96e93d7e117393172a"
+CHALLENGE_HTML = (
+    'toNumbers("' + CHALLENGE_KEY + '")'
+    + "pad" * 20
+    + 'toNumbers("' + CHALLENGE_IV + '")'
+    + "pad" * 5
+    + 'toNumbers("' + CHALLENGE_CT + '")'
+)
 
 
 class TestSolveChallenge:
-    def test_no_pattern_skips_node(self, monkeypatch):
-        calls = []
-        monkeypatch.setattr(hc.subprocess, "run", lambda *a, **k: calls.append(a))
+    def test_no_pattern_returns_none(self):
         assert hc._solve_challenge("no challenge here", "http://t/") is None
-        assert calls == []
 
-    def test_without_aes_js_returns_none(self, monkeypatch):
-        monkeypatch.setattr(hc, "_get_aes_js", lambda base: None)
-        assert hc._solve_challenge(CHALLENGE_HTML, "http://t/") is None
-
-    def test_valid_cookie_returned(self, monkeypatch):
-        monkeypatch.setattr(hc, "_get_aes_js", lambda base: "var slowAES = {};")
-        seen = {}
-
-        def fake_run(cmd, **kwargs):
-            seen["cmd"] = cmd
-            return JS_OUTPUT_OK
-
-        monkeypatch.setattr(hc.subprocess, "run", fake_run)
-        assert hc._solve_challenge(CHALLENGE_HTML, "http://t/") == "ab" * 16
-        assert seen["cmd"][0] == "node" and seen["cmd"][1] == "-e"
-        assert "slowAES" in seen["cmd"][2] and 'toNumbers("bb")' in seen["cmd"][2]
-
-    def test_invalid_output_returns_none(self, monkeypatch):
-        monkeypatch.setattr(hc, "_get_aes_js", lambda base: "js")
-        bad = types.SimpleNamespace(stdout="zz" * 16, stderr="", returncode=0)
-        monkeypatch.setattr(hc.subprocess, "run", lambda *a, **k: bad)
-        assert hc._solve_challenge(CHALLENGE_HTML, "http://t/") is None
-
-    def test_node_failure_returns_none(self, monkeypatch):
-        monkeypatch.setattr(hc, "_get_aes_js", lambda base: "js")
-
+    def test_valid_cookie_returned_without_network(self, monkeypatch):
+        # No aes.js fetch and no node spawn: any network attempt fails loudly.
         def boom(*_a, **_k):
-            raise FileNotFoundError("node not installed")
+            raise AssertionError("solver must not touch the network")
 
-        monkeypatch.setattr(hc.subprocess, "run", boom)
-        assert hc._solve_challenge(CHALLENGE_HTML, "http://t/") is None
+        monkeypatch.setattr(hc._RawHttpClient, "request", boom)
+        assert hc._solve_challenge(CHALLENGE_HTML, "http://t/") == CHALLENGE_COOKIE
+
+    def test_non_16_byte_plaintext_returns_none(self):
+        # 1-byte plaintext vector: decrypts fine but is not a valid cookie.
+        html = (
+            'toNumbers("2b7e151628aed2a6abf7158809cf4f3c")'
+            'toNumbers("000102030405060708090a0b0c0d0e0f")'
+            'toNumbers("8107121792da9fa83eed4a29a909a6ff")'
+        )
+        assert hc._solve_challenge(html, "http://t/") is None
+
+    def test_odd_length_hex_returns_none(self):
+        html = 'toNumbers("aaa")' + 'toNumbers("bb")' + 'toNumbers("cc")'
+        assert hc._solve_challenge(html, "http://t/") is None
+
+    def test_target_js_is_never_executed(self):
+        assert not hasattr(hc, "_get_aes_js")
+        assert not hasattr(hc, "_AES_JS_CACHE")
+        assert not hasattr(hc, "subprocess")
 
 
 # ---------------------------------------------------------------------------

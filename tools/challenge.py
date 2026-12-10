@@ -1,15 +1,31 @@
-import re
-import subprocess
+"""slowAES anti-bot challenge solver — pure-Python implementation.
 
-import requests as _req
+Security note (fixes audit finding H-1): this module used to download the
+target's ``aes.js`` and execute it locally with ``node``. A malicious (or
+compromised) target could therefore get arbitrary code execution on the
+operator's machine, and the substring blacklist in front of it was
+bypassable with string concatenation / computed property access.
+The solver now performs the exact same AES-CBC decryption natively in
+Python with the ``cryptography`` library (already a declared dependency)
+and never downloads, caches, or executes target-supplied code.
+
+The decryption semantics mirror the reference slowAES library
+(``slowAES.decrypt(data, 2 /* CBC */, key, iv)``):
+standard AES-CBC block decryption followed by slowAES' lenient PKCS#7-style
+unpadding (``unpadBytesOut``). Verified against the reference implementation
+with vectors generated from it (see ``tests/test_challenge.py``), including
+the NIST SP 800-38A AES-128-CBC test vector.
+"""
+
+import re
 
 from tools.log_utils import get_logger
-from tools.settings import settings
 
 logger = get_logger("challenge")
 
 _CHALLENGE_PATTERN = None
-_AES_JS_CACHE = None
+
+_HEX_CHARS = set("0123456789abcdef")
 
 
 def detect_challenge(html: str):
@@ -22,70 +38,89 @@ def detect_challenge(html: str):
     return _CHALLENGE_PATTERN.search(html[:2000])
 
 
-def solve_with_node(match, base_url: str):
-    global _AES_JS_CACHE
-    a, b, c = match.group(1), match.group(2), match.group(3)
-    if _AES_JS_CACHE is None:
-        try:
-            resp = _req.get(
-                base_url.rstrip("/") + "/aes.js", timeout=10, verify=settings.verify_ssl
-            )
-            if resp.status_code == 200 and len(resp.text) > 1000:
-                text = resp.text
-                # 远程 JS 将交由 node 执行 —— 黑名单仅是纵深防御的一层,
-                # 挡住常见逃逸姿势 (constructor 链/动态导入/网络外联/编码执行)。
-                forbidden = [
-                    "require(",
-                    "require '",
-                    "import ",
-                    "import(",
-                    "fs.",
-                    "child_process",
-                    "process.",
-                    "eval(",
-                    "Function(",
-                    "constructor",
-                    "WebAssembly",
-                    "fetch(",
-                    "XMLHttpRequest",
-                    "atob(",
-                    "btoa(",
-                    "fromCharCode",
-                    "globalThis",
-                    "__proto__",
-                    "net.connect",
-                    "http.request",
-                    "spawn",
-                    "execSync",
-                    "setTimeout(",
-                ]
-                if not any(tok in text for tok in forbidden):
-                    _AES_JS_CACHE = text
-                else:
-                    logger.warning("aes.js contains suspicious patterns, skipping")
-                    _AES_JS_CACHE = ""
-            else:
-                _AES_JS_CACHE = ""
-        except Exception:
-            _AES_JS_CACHE = ""
-    if not _AES_JS_CACHE:
+def _slowaes_unpad(data: bytearray) -> None:
+    """Port of slowAES ``unpadBytesOut`` (lenient PKCS#7-style unpadding).
+
+    Looks at the last up-to-16 bytes: if the last byte value is N (1..16)
+    and the last N bytes are all N, those N bytes are stripped. Anything
+    else (last byte > 16, or a mismatching byte before N equal bytes are
+    seen) leaves the data untouched.
+    """
+    pad_count = 0
+    pad_byte = -1
+    block_size = 16
+    i = len(data) - 1
+    while i >= len(data) - 1 - block_size:
+        if i < 0:
+            break
+        b = data[i]
+        if b <= block_size:
+            if pad_byte == -1:
+                pad_byte = b
+            if b != pad_byte:
+                pad_count = 0
+                break
+            pad_count += 1
+        else:
+            break
+        if pad_count == pad_byte:
+            break
+        i -= 1
+    if pad_count > 0:
+        del data[len(data) - pad_count :]
+
+
+def slow_aes_cbc_decrypt(ciphertext: bytes, key: bytes, iv: bytes):
+    """Decrypt slowAES CBC ciphertext (``slowAES.decrypt(ct, 2, key, iv)``).
+
+    Returns the unpadded plaintext bytes, or ``None`` for invalid inputs
+    (wrong key/IV length, ciphertext not a non-empty multiple of 16 bytes,
+    or a decryption failure). Never executes any code.
+    """
+    if len(iv) != 16 or len(key) not in (16, 24, 32):
         return None
-    safe_a = "".join(ch for ch in a if ch in "0123456789abcdef")
-    safe_b = "".join(ch for ch in b if ch in "0123456789abcdef")
-    safe_c = "".join(ch for ch in c if ch in "0123456789abcdef")
-    js_code = (
-        _AES_JS_CACHE
-        + f"""
-function toNumbers(d){{var e=[];d.replace(/(..)/g,function(d){{e.push(parseInt(d,16))}});return e}}
-function toHex(){{for(var d=[],d=1==arguments.length&&arguments[0].constructor==Array?arguments[0]:arguments,e='',f=0;f<d.length;f++)e+=(16>d[f]?'0':'')+d[f].toString(16);return e.toLowerCase()}}
-try {{ console.log(toHex(slowAES.decrypt(toNumbers("{safe_c}"),2,toNumbers("{safe_a}"),toNumbers("{safe_b}")))); }} catch(e) {{ console.error(e.message); }}
-"""
-    )
+    if not ciphertext or len(ciphertext) % 16:
+        return None
     try:
-        result = subprocess.run(["node", "-e", js_code], capture_output=True, text=True, timeout=15)
-        val = result.stdout.strip()
-        if val and len(val) == 32 and all(ch in "0123456789abcdef" for ch in val):
-            return val
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+        decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+        plain = bytearray(decryptor.update(ciphertext) + decryptor.finalize())
     except Exception:
-        pass
+        return None
+    _slowaes_unpad(plain)
+    return bytes(plain)
+
+
+def solve_challenge(match):
+    """Solve a detected slowAES challenge without executing target code.
+
+    ``match`` is a regex match with three hex groups (key, IV, ciphertext),
+    as produced by :func:`detect_challenge`. Returns the 32-hex-char cookie
+    value, or ``None`` when the challenge cannot be solved.
+    """
+    try:
+        key = bytes.fromhex(match.group(1))
+        iv = bytes.fromhex(match.group(2))
+        ciphertext = bytes.fromhex(match.group(3))
+    except (ValueError, IndexError, AttributeError):
+        return None
+    plain = slow_aes_cbc_decrypt(ciphertext, key, iv)
+    if plain is None or len(plain) != 16:
+        return None
+    val = plain.hex()
+    if len(val) == 32 and all(ch in _HEX_CHARS for ch in val):
+        return val
     return None
+
+
+def solve_with_node(match, base_url=None):
+    """Deprecated compatibility wrapper for :func:`solve_challenge`.
+
+    Kept so existing callers keep working. It no longer downloads the
+    target's ``aes.js`` and no longer spawns ``node`` — the challenge is
+    solved natively in Python (see module docstring). ``base_url`` is
+    accepted but ignored.
+    """
+    logger.debug("solve_with_node is deprecated; solving challenge natively")
+    return solve_challenge(match)

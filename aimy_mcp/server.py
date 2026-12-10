@@ -1,4 +1,7 @@
-"""aimy-skill MCP server: 把 103 个可执行 CLI 命令暴露为 MCP tools (stdio transport)。
+"""aimy-skill MCP server: 把可执行 CLI 命令暴露为 MCP tools (stdio transport)。
+
+默认排除本地任意命令执行类工具 (见 DANGEROUS_MCP_TOOLS, 审计 H-2);
+显式设置 AIMY_MCP_ALLOW_LOCAL_EXEC=1 才放行, 并会在日志里警告。
 
 接入任意 MCP 客户端 (Claude Code / Cursor / Cline):
     {"mcpServers": {"aimy": {"command": "python", "args": ["-m", "aimy_mcp.server"]}}}
@@ -13,6 +16,7 @@ import asyncio
 import contextlib
 import io
 import json
+import os
 import threading
 
 from mcp.server import Server
@@ -22,6 +26,7 @@ from mcp.types import CallToolResult, TextContent, Tool
 import main as _main
 from cli.arg_parsers import InvalidArgumentError, build_parser, validate_args
 from cli.check_commands import COMMAND_SPECS, build_dispatcher
+from tools.log_utils import get_logger
 from tools.manifest import (
     command_funcs,
     global_params,
@@ -30,6 +35,27 @@ from tools.manifest import (
     nested_command_funcs,
 )
 from tools.output import begin_context, end_context, set_format, to_json
+
+logger = get_logger("mcp_server")
+
+# 本地任意命令执行类工具: 经 MCP 暴露后, AI Agent 的一次提示注入
+# (读到不可信网页/扫描结果/他人提示词) 就等于操作者本机的 shell
+# (审计 H-2)。默认不暴露, 显式 opt-in 才放行。
+DANGEROUS_MCP_TOOLS = frozenset({"kali-exec", "kali-msfconsole", "kali-autoexploit"})
+_ALLOW_LOCAL_EXEC = os.environ.get("AIMY_MCP_ALLOW_LOCAL_EXEC") == "1"
+if _ALLOW_LOCAL_EXEC:
+    logger.warning(
+        "AIMY_MCP_ALLOW_LOCAL_EXEC=1: local-execution tools %s are exposed via MCP; "
+        "a prompt injection in the connected AI agent can run arbitrary commands "
+        "on this machine",
+        sorted(DANGEROUS_MCP_TOOLS),
+    )
+else:
+    logger.warning(
+        "MCP local-execution tools excluded by default: %s "
+        "(set AIMY_MCP_ALLOW_LOCAL_EXEC=1 to opt in)",
+        sorted(DANGEROUS_MCP_TOOLS),
+    )
 
 # 强制 JSON 输出 (MCP 客户端需要机器可解析，不用 jsonl)
 set_format("json")
@@ -44,6 +70,7 @@ _commands = [
     cmd
     for cmd in list_commands(_parser) + list_nested_commands(_parser)
     if callable(_funcs.get(cmd["name"]))
+    and (_ALLOW_LOCAL_EXEC or cmd["name"] not in DANGEROUS_MCP_TOOLS)
 ]
 _global = global_params(_parser)
 
@@ -152,6 +179,24 @@ async def list_tools() -> list[Tool]:
 async def call_tool(name: str, arguments: dict) -> CallToolResult:
     cmd = next((c for c in _commands if c["name"] == name), None)
     if cmd is None:
+        if name in DANGEROUS_MCP_TOOLS and not _ALLOW_LOCAL_EXEC:
+            return CallToolResult(
+                content=[
+                    TextContent(
+                        type="text",
+                        text=json.dumps(
+                            {
+                                "error": (
+                                    "tool %s is excluded from MCP by default "
+                                    "(local command execution; audit H-2). "
+                                    "Set AIMY_MCP_ALLOW_LOCAL_EXEC=1 to opt in." % name
+                                )
+                            }
+                        ),
+                    )
+                ],
+                isError=True,
+            )
         return CallToolResult(
             content=[
                 TextContent(type="text", text=json.dumps({"error": "unknown tool: %s" % name}))

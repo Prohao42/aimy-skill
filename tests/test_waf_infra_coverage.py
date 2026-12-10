@@ -698,11 +698,17 @@ CHALLENGE_IV = "000102030405060708090a0b0c0d0e0f"
 CHALLENGE_CT = "7649abac8119b246cee98e9b12e9197d8964e0b149c10b7b682e6e39aaeb731c"
 CHALLENGE_COOKIE = "6bc1bee22e409f96e93d7e117393172a"
 CHALLENGE_HTML = (
-    'toNumbers("' + CHALLENGE_KEY + '")'
+    'toNumbers("'
+    + CHALLENGE_KEY
+    + '")'
     + "pad" * 20
-    + 'toNumbers("' + CHALLENGE_IV + '")'
+    + 'toNumbers("'
+    + CHALLENGE_IV
+    + '")'
     + "pad" * 5
-    + 'toNumbers("' + CHALLENGE_CT + '")'
+    + 'toNumbers("'
+    + CHALLENGE_CT
+    + '")'
 )
 
 

@@ -1,11 +1,11 @@
 import re
 import socket
 import ssl
-import subprocess
 import urllib.parse
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlparse
 
+from tools.challenge import solve_challenge
 from tools.log_utils import get_logger
 from tools.settings import settings
 
@@ -15,62 +15,26 @@ _CHALLENGE_PATTERN = re.compile(
     r'toNumbers\("([a-f0-9]+)"\).*?toNumbers\("([a-f0-9]+)"\).*?toNumbers\("([a-f0-9]+)"\)',
     re.DOTALL,
 )
-_AES_JS_CACHE: Optional[str] = None
-
-
-def _get_aes_js(base_url: str) -> Optional[str]:
-    global _AES_JS_CACHE
-    if _AES_JS_CACHE is not None:
-        return _AES_JS_CACHE
-    parsed = urlparse(base_url)
-    origin = f"{parsed.scheme}://{parsed.netloc}"
-    try:
-        hc = _RawHttpClient(timeout=10)
-        status, headers, body = hc.request("GET", f"{origin}/aes.js")
-        if status == 200 and len(body) > 1000:
-            _AES_JS_CACHE = body
-            return _AES_JS_CACHE
-    except Exception as e:
-        logger.debug("Failed to fetch aes.js: %s", e)
-    return None
 
 
 def _solve_challenge(html: str, base_url: str) -> Optional[str]:
+    """Solve a slowAES anti-bot challenge found in ``html``.
+
+    Pure-Python AES-CBC decryption (see :mod:`tools.challenge`); the
+    target's ``aes.js`` is never downloaded and no ``node`` process is
+    spawned (audit H-1 — the old implementation executed target-supplied
+    JS locally). ``base_url`` is kept for call compatibility and ignored.
+    Returns the 32-hex-char ``__test`` cookie value, or ``None``.
+    """
     m = _CHALLENGE_PATTERN.search(html)
     if not m:
         logger.debug("No challenge pattern found in response")
         return None
-    a, b, c = m.group(1), m.group(2), m.group(3)
-    aes_js = _get_aes_js(base_url)
-    if not aes_js:
-        logger.debug("Cannot solve challenge: aes.js not available")
-        return None
-    js_code = (
-        aes_js
-        + f"""
-function toNumbers(d){{var e=[];d.replace(/(..)/g,function(d){{e.push(parseInt(d,16))}});return e}}
-function toHex(){{for(var d=[],d=1==arguments.length&&arguments[0].constructor==Array?arguments[0]:arguments,e='',f=0;f<d.length;f++)e+=(16>d[f]?'0':'')+d[f].toString(16);return e.toLowerCase()}}
-try {{ console.log(toHex(slowAES.decrypt(toNumbers("{c}"),2,toNumbers("{a}"),toNumbers("{b}")))); }} catch(e) {{ console.error(e.message); }}
-"""
-    )
-    try:
-        result = subprocess.run(
-            ["node", "-e", js_code],
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
-        cookie_val = result.stdout.strip()
-        if (
-            cookie_val
-            and len(cookie_val) == 32
-            and all(c in "0123456789abcdef" for c in cookie_val)
-        ):
-            logger.debug("Solved anti-bot challenge: __test=%s", cookie_val)
-            return cookie_val
-        logger.debug("Challenge solver output invalid: %s", result.stdout.strip()[:50])
-    except Exception as e:
-        logger.debug("Failed to solve challenge via node: %s", e)
+    cookie_val = solve_challenge(m)
+    if cookie_val:
+        logger.debug("Solved anti-bot challenge: __test=%s", cookie_val)
+        return cookie_val
+    logger.debug("Challenge could not be solved natively")
     return None
 
 

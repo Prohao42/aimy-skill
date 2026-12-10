@@ -11,7 +11,7 @@ python main.py --json doctor         # 装后自检：依赖/Kali/浏览器/OOB/
 python main.py list                  # 列出全部 98 条命令
 python main.py --json manifest       # 命令契约（与 data/tools.json 同 schema）
 python -m tools.export_manifest      # 从运行时解析器再生成 data/tools.json
-python -m aimy_mcp.server            # MCP 接入（91 个可执行顶层命令 + 14 个 kali 子命令 = 105 工具）
+python -m aimy_mcp.server            # MCP 接入（97 个可执行顶层命令 + 14 个 kali 子命令 = 111 工具；默认排除 kali-exec / kali-msfconsole / kali-autoexploit 这 3 个本地执行工具，实际暴露 108 个；设 AIMY_MCP_ALLOW_LOCAL_EXEC=1 可显式放行，见 aimy_mcp/server.py）
 ```
 
 ## 六步工作流

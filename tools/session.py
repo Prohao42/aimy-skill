@@ -1,6 +1,6 @@
 import requests
 
-from tools.challenge import detect_challenge, solve_with_node
+from tools.challenge import detect_challenge, solve_challenge
 from tools.log_utils import get_logger
 from tools.settings import settings
 from tools.tls_adapter import get_tls12_adapter
@@ -28,7 +28,8 @@ def build_session(args=None) -> requests.Session:
             if "slowAES" in body:
                 m = detect_challenge(body)
                 if m:
-                    cookie_val = solve_with_node(m, req.url)
+                    # 纯 Python 求解, 不再下载/执行目标提供的 JS (审计 H-1)。
+                    cookie_val = solve_challenge(m)
                     if cookie_val:
                         logger.info(
                             "Anti-bot challenge solved, retrying %s %s", req.method, req.url

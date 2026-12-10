@@ -135,9 +135,27 @@ x8 -u https://target.com/api/endpoint -w params-wordlist.txt
 
 ### JavaScript Source Mining
 ```bash
-# Extract endpoints from JS files:
+# A. Extract endpoints from standalone JS files:
 gau target.com | grep '\.js$' | httpx -mc 200 | xargs -I{} curl -s {} | \
   grep -oE '"/[a-zA-Z0-9/_-]+"' | sort -u
+
+# B. HTML inline <script> blocks (high-frequency blind spot):
+# Scanning .js files alone misses every endpoint embedded inline in HTML.
+# Run this against every HTML page the crawler finds, not just the homepage.
+# 1. Fetch the raw HTML of a page:
+curl -s https://target.com/page > page.html
+
+# 2. Extract all inline <script>...</script> blocks (excluding src= references):
+awk '/<script[^>]*>/,/<\/script>/' page.html | grep -v 'src=' > inline_js.txt
+
+# 3. Search for API call patterns:
+grep -oPE '(\.post\(|\.ajax\(|\.get\(|fetch\(|axios\.|XMLHttpRequest)["'\'']*[^"'\'']+' inline_js.txt
+
+# Pages that must be covered: homepage (/), login (/login, /signin),
+# register (/register, /signup), user center (/profile, /account),
+# search (/search), and every sub-page found by the crawler.
+# Record each discovered endpoint with its full parameter signature:
+#   POST /Home/GetTrainInfo  -> { trainID, type, page }
 
 # LinkFinder:
 python3 linkfinder.py -i https://target.com -d -o output.html

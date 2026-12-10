@@ -17,6 +17,41 @@ def test_mcp_lists_only_executable_commands():
     assert "kali" not in names
 
 
+def test_mcp_excludes_local_exec_tools_by_default():
+    # Audit H-2: local command execution must not be one prompt injection
+    # away from the operator's shell. Safe kali tools stay exposed.
+    tools = asyncio.run(srv.list_tools())
+    names = {t.name for t in tools}
+    assert not (names & srv.DANGEROUS_MCP_TOOLS)
+    assert {"kali-connect", "kali-nmap", "kali-sqlmap"} <= names
+
+
+def test_mcp_excluded_tool_call_is_error_with_opt_in_hint():
+    import json
+
+    r = asyncio.run(srv.call_tool("kali-exec", {"cmd": "id"}))
+    assert r.isError is True
+    payload = json.loads(r.content[0].text)
+    assert "AIMY_MCP_ALLOW_LOCAL_EXEC=1" in payload["error"]
+
+
+def test_mcp_local_exec_opt_in_reexposes_tools(monkeypatch):
+    import importlib
+    import os
+
+    monkeypatch.setenv("AIMY_MCP_ALLOW_LOCAL_EXEC", "1")
+    importlib.reload(srv)
+    try:
+        tools = asyncio.run(srv.list_tools())
+        names = {t.name for t in tools}
+        assert srv.DANGEROUS_MCP_TOOLS <= names
+        assert len(tools) >= 108
+    finally:
+        monkeypatch.delenv("AIMY_MCP_ALLOW_LOCAL_EXEC", raising=False)
+        importlib.reload(srv)
+        assert not ({t.name for t in asyncio.run(srv.list_tools())} & srv.DANGEROUS_MCP_TOOLS)
+
+
 def test_mcp_tool_schema_marks_required():
     tools = {t.name: t for t in asyncio.run(srv.list_tools())}
     assert "url" in tools["poja"].inputSchema["required"]

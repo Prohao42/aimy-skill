@@ -32,6 +32,7 @@ class TestCmsFingerprint:
         assert r["cms"] == "74cms"
         assert r["version"] == "v5.x"
         assert r["matched_vulns"]
+        assert r["catchall"] is False
 
     @responses.activate
     def test_v3_74cms_detected(self):
@@ -47,6 +48,38 @@ class TestCmsFingerprint:
         assert r["cms"] == "74cms"
         assert r["version"] == "v3.x"
         assert any("SQL" in v["name"] for v in r["matched_vulns"])
+        assert r["catchall"] is False
+
+
+class TestCatchAll:
+    """Issue #12: SPA catch-all sites (every path returns 200 with the same
+    shell page) must not be fingerprinted as a CMS from status codes."""
+
+    SPA_SHELL = "<html><body><div id=app>SPA shell</div></body></html>"
+
+    @responses.activate
+    def test_spa_catchall_is_not_74cms(self):
+        responses.add(
+            responses.GET, re.compile(r"http://spa\.com/.*"), body=self.SPA_SHELL, status=200
+        )
+        r = fingerprint("http://spa.com", timeout=5)
+        assert r["catchall"] is True
+        assert r["cms"] == ""
+        assert r["confidence"] == 0.0
+        assert r["matched_vulns"] == []
+
+    @responses.activate
+    def test_spa_catchall_does_not_block_body_signature(self):
+        # A catch-all shell that genuinely contains a product signature
+        # (e.g. the app loads Matomo) is still a real body-signal hit.
+        responses.add_callback(
+            responses.GET,
+            re.compile(r"http://m\.com/.*"),
+            callback=lambda req: (200, {}, "<title>Sign in - Matomo</title>"),
+        )
+        r = fingerprint("http://m.com", timeout=5)
+        assert r["catchall"] is True
+        assert r["cms"] == "Matomo"
 
 
 class TestProductFingerprints:

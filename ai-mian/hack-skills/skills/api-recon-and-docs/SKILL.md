@@ -18,9 +18,24 @@ description: >-
 
 ### JavaScript and client mining
 
+#### Step 1: External JS files
+
 ```bash
-curl https://target/app.js | grep -oE '(/api|/rest|/graphql)[^"'\'' ]+' | sort -u
+curl -s https://target/app.js | grep -oE '(/api|/rest|/graphql|/v[0-9]+/)[^"'\'' ]+' | sort -u
 ```
+
+#### Step 2: Inline `<script>` blocks (must run — standalone JS scans miss them)
+
+Every HTML page must be read separately; inline API calls never appear in .js files.
+
+```bash
+# Extract all inline API calls from one page:
+curl -s https://target/page | \
+  awk '/<script[^>]*>/{flag=1;next}/<\/script>/{flag=0}flag' | \
+  grep -oPE '(fetch|axios|\.post|\.ajax|\.get|XMLHttpRequest)\s*\(?\s*["'\''][^"'\'']*["'\'']'
+```
+
+Page priority: 1. homepage (/) 2. login 3. register 4. user center 5. search 6. all crawler-discovered sub-pages.
 
 ### Common documentation and schema paths
 

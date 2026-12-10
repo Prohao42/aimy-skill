@@ -9,8 +9,10 @@ Plesk/FileBrowser/Nextcloud/WordPress/phpMyAdmin。
     # -> {cms, version, confidence, matched_vulns[], signals{}}
 """
 
+import hashlib
 import json
 import re
+import secrets
 from typing import Dict, List, Optional
 
 import requests
@@ -211,7 +213,31 @@ _FP_PATHS = {
 }
 
 
-def _detect_74cms(base: str, sess, timeout: float) -> Optional[Dict]:
+def _detect_catchall(base: str, sess, timeout: float) -> bool:
+    """Detect SPA catch-all sites: any unknown path returns 200 with the
+    same body as ``/`` (e.g. Cloudflare + Flutter/Vue/React frontends).
+
+    Mirrors the baseline-hash check in tools/leak_scanner.py. A random
+    probe path is used so a real page can never collide with the probe.
+    When catch-all is detected, status-code-only signals prove nothing
+    and must not drive a CMS verdict (issue #12).
+    """
+    root = _get(base, "/", sess, timeout)
+    if root is None or root.status_code != 200 or not root.content:
+        return False
+    baseline = hashlib.md5(root.content).hexdigest()  # nosec B324 - dedup only
+    probe = "/aimy-catchall-probe-%s" % secrets.token_hex(6)
+    r = _get(base, probe, sess, timeout)
+    if r is None or r.status_code != 200 or not r.content:
+        return False
+    return hashlib.md5(r.content).hexdigest() == baseline  # nosec B324 - dedup only
+
+
+def _detect_74cms(base: str, sess, timeout: float, catchall: bool = False) -> Optional[Dict]:
+    if catchall:
+        # Every path answers 200 with the same shell page, so a 200 on a
+        # fingerprint path carries no information at all.
+        return None
     signals = {}
     for path in _FP_PATHS:
         r = _get(base, path, sess, timeout)
@@ -260,10 +286,24 @@ def _match_vulns(name: str, version: str) -> List[Dict]:
 
 
 def fingerprint(url: str, sess: Optional[requests.Session] = None, timeout: float = 8.0) -> Dict:
-    """无损探测产品/版本 + 匹配已知漏洞。"""
+    """无损探测产品/版本 + 匹配已知漏洞。
+
+    返回字段含 ``catchall``: 目标为 SPA 兜底站 (任意路径都返回 200/同一页面)
+    时为 True, 此时状态码型指纹 (74cms) 不再作为判定依据。
+    """
     sess = sess or make_session()
     base = url.rstrip("/")
-    result = {"cms": "", "version": "", "confidence": 0.0, "matched_vulns": [], "signals": {}}
+    result = {
+        "cms": "",
+        "version": "",
+        "confidence": 0.0,
+        "matched_vulns": [],
+        "signals": {},
+        "catchall": False,
+    }
+
+    catchall = _detect_catchall(base, sess, timeout)
+    result["catchall"] = catchall
 
     for product in _PRODUCTS:
         hit = _probe_product(base, product, sess, timeout)
@@ -277,7 +317,7 @@ def fingerprint(url: str, sess: Optional[requests.Session] = None, timeout: floa
             result["matched_vulns"] = _match_vulns(hit["name"], hit["version"])
             return result
 
-    hit = _detect_74cms(base, sess, timeout)
+    hit = _detect_74cms(base, sess, timeout, catchall=catchall)
     if hit:
         result.update(
             cms=hit["name"],

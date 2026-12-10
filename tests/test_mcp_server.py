@@ -37,7 +37,6 @@ def test_mcp_excluded_tool_call_is_error_with_opt_in_hint():
 
 def test_mcp_local_exec_opt_in_reexposes_tools(monkeypatch):
     import importlib
-    import os
 
     monkeypatch.setenv("AIMY_MCP_ALLOW_LOCAL_EXEC", "1")
     importlib.reload(srv)

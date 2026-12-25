@@ -71,28 +71,128 @@ def arp_scan(interface: str = "") -> List[Dict]:
     return unique
 
 
-def get_local_networks() -> List[str]:
-    nets = []
+def _is_ignored_local_ip(ip: str) -> bool:
+    return (
+        ip.startswith("127.") or ip.startswith("169.254.") or ip in ("0.0.0.0", "255.255.255.255")
+    )
+
+
+def _network_from_ip(ip: str, prefix_or_mask: str = "24") -> str:
     try:
-        if hasattr(socket, "AF_INET"):
-            hostname = socket.gethostname()
-            for addr in socket.gethostbyname_ex(hostname)[2]:
-                if addr.startswith("10.") or addr.startswith("172.") or addr.startswith("192.168."):
-                    parts = addr.split(".")
-                    nets.append(f"{parts[0]}.{parts[1]}.{parts[2]}.0/24")
+        return str(ipaddress.IPv4Network("%s/%s" % (ip, prefix_or_mask), strict=False))
+    except ValueError:
+        return ""
+
+
+def _parse_windows_ipconfig(text: str) -> List[str]:
+    nets = []
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if "IPv4" not in line:
+            continue
+        match = re.search(r"(\d+\.\d+\.\d+\.\d+)", line)
+        if not match:
+            continue
+        ip = match.group(1)
+        if _is_ignored_local_ip(ip):
+            continue
+        mask = "255.255.255.0"
+        for nxt in lines[index + 1 : index + 4]:
+            if "Subnet Mask" in nxt or "子网掩码" in nxt:
+                mask_match = re.search(r"(\d+\.\d+\.\d+\.\d+)", nxt)
+                if mask_match:
+                    mask = mask_match.group(1)
+                break
+        net = _network_from_ip(ip, mask)
+        if net:
+            nets.append(net)
+    return nets
+
+
+def _parse_ip_addr(text: str) -> List[str]:
+    nets = []
+    skip_iface = ("lo", "docker", "br-", "veth", "virbr", "tun", "tap", "zt")
+    current = ""
+    for line in text.splitlines():
+        iface = re.match(r"^\d+:\s+([^:@]+)", line)
+        if iface:
+            current = iface.group(1).strip()
+            continue
+        if current.startswith(skip_iface):
+            continue
+        match = re.search(r"inet (\d+\.\d+\.\d+\.\d+)/(\d+)", line)
+        if not match:
+            continue
+        ip, prefix = match.group(1), match.group(2)
+        if _is_ignored_local_ip(ip):
+            continue
+        net = _network_from_ip(ip, prefix)
+        if net:
+            nets.append(net)
+    return nets
+
+
+def _parse_ifconfig(text: str) -> List[str]:
+    nets = []
+    for line in text.splitlines():
+        match = re.search(r"inet (\d+\.\d+\.\d+\.\d+)", line)
+        if not match:
+            continue
+        ip = match.group(1)
+        if _is_ignored_local_ip(ip):
+            continue
+        mask_match = re.search(r"(?:netmask|Mask:)\s*(\d+\.\d+\.\d+\.\d+|0x[0-9a-fA-F]+)", line)
+        prefix = "24"
+        if mask_match:
+            raw = mask_match.group(1)
+            if raw.startswith("0x"):
+                try:
+                    prefix = str(bin(int(raw, 16)).count("1"))
+                except ValueError:
+                    prefix = "24"
+            else:
+                prefix = raw
+        net = _network_from_ip(ip, prefix)
+        if net:
+            nets.append(net)
+    return nets
+
+
+def get_local_networks() -> List[str]:
+    nets: List[str] = []
+
+    def _add(net: str) -> None:
+        if net and net not in nets:
+            nets.append(net)
+
+    try:
+        hostname = socket.gethostname()
+        for addr in socket.gethostbyname_ex(hostname)[2]:
+            if _is_ignored_local_ip(addr):
+                continue
+            _add(_network_from_ip(addr, "24"))
     except Exception:
         pass
     try:
         if platform.system().lower() == "windows":
             r = subprocess.run(["ipconfig"], capture_output=True, text=True, timeout=5)
-            pattern = r"IPv4[^:]*:\s*(\d+\.\d+\.\d+)\.\d+"
+            for net in _parse_windows_ipconfig(r.stdout or ""):
+                _add(net)
         else:
-            r = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=5)
-            pattern = r"inet (\d+\.\d+\.\d+)\."
-        for m in re.finditer(pattern, r.stdout):
-            net = f"{m.group(1)}.0/24"
-            if net not in nets:
-                nets.append(net)
+            for cmd, parser in (
+                (["ip", "-4", "addr"], _parse_ip_addr),
+                (["ifconfig"], _parse_ifconfig),
+            ):
+                try:
+                    r = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+                except Exception:
+                    continue
+                if r.returncode != 0 or not r.stdout:
+                    continue
+                for net in parser(r.stdout):
+                    _add(net)
+                if nets:
+                    break
     except Exception:
         pass
     return nets or ["192.168.1.0/24", "10.0.0.0/24", "172.16.0.0/24"]

@@ -1,7 +1,8 @@
 """aimy-skill MCP server: 把可执行 CLI 命令暴露为 MCP tools (stdio transport)。
 
+默认暴露 111 个工具 (100 个可执行顶层命令 + 11 个 kali 子命令)；
 默认排除本地任意命令执行类工具 (见 DANGEROUS_MCP_TOOLS, 审计 H-2);
-显式设置 AIMY_MCP_ALLOW_LOCAL_EXEC=1 才放行, 并会在日志里警告。
+显式设置 AIMY_MCP_ALLOW_LOCAL_EXEC=1 才放行全部 114 个, 并会在日志里警告。
 
 接入任意 MCP 客户端 (Claude Code / Cursor / Cline):
     {"mcpServers": {"aimy": {"command": "python", "args": ["-m", "aimy_mcp.server"]}}}
@@ -108,7 +109,11 @@ def _tool_schema(cmd: dict) -> dict:
 
 def _param_default(p: dict):
     if "default" in p:
-        return p["default"]
+        default = p["default"]
+        if default is argparse.SUPPRESS or default == "==SUPPRESS==":
+            default = None
+        else:
+            return default
     return {"integer": 0, "number": 0.0, "boolean": False, "string": ""}.get(
         p.get("type", "string"), ""
     )
@@ -137,15 +142,26 @@ def _run(cmd: dict, arguments: dict):
     try:
         with contextlib.redirect_stdout(buf):
             validate_args(ns)
-            if not callable(func):
-                raise ValueError("tool has no callable handler")
-            func(ns)
+            from tools.scope import apply as apply_scope
+            from tools.scope import reset as reset_scope
+
+            _, scope_token = apply_scope(ns, require=False)
+            try:
+                if not callable(func):
+                    raise ValueError("tool has no callable handler")
+                func(ns)
+            finally:
+                reset_scope(scope_token)
     except InvalidArgumentError as e:
         err = str(e)
         err_code = "invalid_args"
     except SystemExit as e:
         err = "command exited: %s" % (e.code,)
     except Exception as e:
+        from tools.scope import ScopeDeniedError
+
+        if isinstance(e, ScopeDeniedError):
+            err_code = "scope_denied"
         err = "%s: %s" % (type(e).__name__, e)
     finally:
         text = buf.getvalue()

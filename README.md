@@ -1,6 +1,6 @@
 <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00FF88&center=true&vCenter=true&width=700&lines=aimy-skill+v3.7.5;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+90+CLI+Commands">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00A67E&center=true&vCenter=true&width=700&lines=aimy-skill+v3.7.5;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+90+CLI+Commands" alt="aimy-skill typing banner">
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00FF88&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.2;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+101+CLI+Commands">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00A67E&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.2;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+101+CLI+Commands" alt="aimy-skill typing banner">
   </picture>
 
 <h1 align="center">🚀 aimy-skill</h1>
@@ -13,7 +13,7 @@
 <p><strong>维护状态：持续维护中</strong></p>
 项目可以继续更新了，兄弟们
 
-<p>当前版本 v3.8.1：新增渗透链——上传绕过→WebShell 验证执行、SQLi→文件读写/命令执行。欢迎提交 Issue / PR。</p>
+<p>当前版本 v3.8.2：新增 <code>lfi-rce</code> / <code>ssti-rce</code> 利用链、内网测绘 <code>intranet</code> 与全局作用域白名单 <code>--scope</code>，并清理弱证据误报。欢迎提交 Issue / PR。</p>
 <div align="center">
     <a href="https://aimy-skill.netlify.app/"><b>🌐 官网</b></a> •
     <a href="#-核心优势"><b>✨ 优势</b></a> •
@@ -26,12 +26,12 @@
 <br>
 
 <div align="center">
-    <img src="https://img.shields.io/badge/version-3.8.1-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
+    <img src="https://img.shields.io/badge/version-3.8.2-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
     <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="python">
     <img src="https://img.shields.io/badge/modules-149-orange?style=for-the-badge" alt="modules">
     <img src="https://img.shields.io/badge/skills-104-8B5CF6?style=for-the-badge" alt="skills">
     <img src="https://img.shields.io/badge/license-MIT-red?style=for-the-badge" alt="license">
-    <img src="https://img.shields.io/badge/tests-2946-22C55E?style=for-the-badge" alt="tests">
+    <img src="https://img.shields.io/badge/tests-3134-22C55E?style=for-the-badge" alt="tests">
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-64748B?style=for-the-badge" alt="os">
   </div>
 
@@ -99,7 +99,7 @@ python -m venv .venv
 
 ```bash
 python -m build --wheel
-pip install dist/aimy_skill-3.8.1-py3-none-any.whl
+pip install dist/aimy_skill-3.8.2-py3-none-any.whl
 ```
 
 安装后先运行能力自检，确认依赖、Kali、Playwright、OOB 和目录权限：
@@ -180,6 +180,8 @@ chain           利用链组合
 
 ```
 sqli-weaponize  SQL 注入数据提取
+lfi-rce         LFI 文件读取 / wrapper RCE 验证
+ssti-rce        SSTI 随机算术确认 / 多引擎 RCE 验证
 ssrf-pwn        SSRF 云元数据 + 文件读取
 ssrf-lateral    SSRF 横向移动
 deser-weaponize 反序列化 payload 生成
@@ -269,7 +271,7 @@ aimy-skill 提供两种输出模式，可通过 `--mode` 参数或环境变量 `
                     └──────┬───────┘
                            │
                     ┌──────▼───────┐
-                    │   CLI 入口    │   ← 98 命令 · 数据驱动分发
+                    │   CLI 入口    │   ← 101 命令 · 数据驱动分发
                     │  (main.py)   │
                     └──────┬───────┘
                            │
@@ -343,7 +345,7 @@ aimy-skill 提供两种输出模式，可通过 `--mode` 参数或环境变量 `
 
 | 角色                      | 价值                                       |
 | ------------------------- | ------------------------------------------ |
-| **渗透测试工程师**  | 98 命令覆盖全攻击链，自动化报告           |
+| **渗透测试工程师**  | 101 命令覆盖全攻击链，自动化报告           |
 | **AI Agent 开发者** | 统一接口 + JSON 输出 + 104 Skill，即插即用 |
 | **安全研究员**      | 深度武器化模块 + WAF 绕过引擎              |
 | **CTF 选手**        | 全链路工具包，快速验证漏洞                 |

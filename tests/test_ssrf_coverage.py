@@ -3,6 +3,41 @@ from unittest import mock
 
 from tools import ssrf_chain, ssrf_pwn
 
+PASSWD_BODY = "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin/nologin\n"
+ENVIRON_BODY = "PATH=/usr/local/sbin:/usr/bin\x00DOCUMENT_ROOT=/var/www/html\x00"
+
+
+def _file_target_handler(method, url, kwargs):
+    if "file:///etc/passwd" in url:
+        return FakeResp(200, PASSWD_BODY)
+    if "file:///proc/self/environ" in url:
+        return FakeResp(200, ENVIRON_BODY)
+    return FakeResp(200, "x" * 60)
+
+
+def _rich_handler(method, url, kwargs):
+    if method == "PUT":
+        return FakeResp(200, "x" * 60)
+    if "file:///etc/passwd" in url:
+        return FakeResp(200, PASSWD_BODY)
+    if "file:///proc/self/environ" in url:
+        return FakeResp(200, ENVIRON_BODY)
+    if "100.100.100.200" in url:
+        return FakeResp(200, "region-id: cn-hangzhou")
+    if "metadata.google.internal" in url:
+        return FakeResp(200, "computeMetadata service-accounts")
+    if "/metadata/v1" in url:
+        return FakeResp(200, "droplet_id: 123")
+    if "/metadata/instance" in url:
+        return FakeResp(200, "vmId: 42")
+    if "169.254.169.254/latest" in url:
+        return FakeResp(
+            200,
+            "ami-id: ami-1\ninstance-id: i-1234567890abcdef0\n"
+            "placement/availability-zone: us-east-1a\n",
+        )
+    return FakeResp(200, "x" * 60)
+
 
 class FakeResp:
     def __init__(self, status_code=200, text="", json_data=None):
@@ -54,11 +89,17 @@ class TestHelpers:
 
 class TestCheckFileRead:
     def test_found(self):
-        sess = FakeSession(lambda m, u, k: FakeResp(200, "x" * 60))
+        sess = FakeSession(_file_target_handler)
         results = ssrf_pwn.check_file_read("http://t.test/fetch", "url", sess=sess)
         assert len(results) == 2
-        assert all(r["size"] == 60 for r in results)
+        assert all(r["size"] > 50 for r in results)
         assert all("target" in r for r in results)
+        assert all("evidence" in r for r in results)
+        assert results[0]["evidence"].startswith("root:x:0:0")
+
+    def test_long_static_body_is_not_evidence(self):
+        sess = FakeSession(lambda m, u, k: FakeResp(200, "x" * 600))
+        assert ssrf_pwn.check_file_read("http://t.test/fetch", "url", sess=sess) == []
 
     def test_too_short(self):
         sess = FakeSession(lambda m, u, k: FakeResp(200, "ok"))
@@ -290,7 +331,7 @@ class TestGopherAndBypass:
 
 class TestRunAndCheck:
     def _open_session(self):
-        return FakeSession(lambda m, u, k: FakeResp(200, "x" * 60))
+        return FakeSession(_rich_handler)
 
     def test_run_all(self):
         sess = self._open_session()
@@ -331,7 +372,7 @@ class TestRunAndCheck:
         def handler(method, url, kwargs):
             if "100.100.100.200" in url:
                 raise RuntimeError("blocked")
-            return FakeResp(200, "x" * 60)
+            return FakeResp(200, "ami-id: ami-1")
 
         sess = FakeSession(handler)
         result = ssrf_pwn.SSRFLateral(sess, 1.0).run("http://t.test/fetch", "url")
@@ -341,7 +382,7 @@ class TestRunAndCheck:
 
 class TestSessionDefaults:
     def test_check_file_read_creates_session(self):
-        fake = FakeSession(lambda m, u, k: FakeResp(200, "x" * 60))
+        fake = FakeSession(_file_target_handler)
         with mock.patch("tools.ssrf_pwn.requests.Session", return_value=fake):
             results = ssrf_pwn.check_file_read("http://t.test/fetch", "url")
         assert len(results) == 2

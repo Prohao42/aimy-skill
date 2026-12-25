@@ -2,6 +2,7 @@ import requests
 
 from tools.challenge import detect_challenge, solve_challenge
 from tools.log_utils import get_logger
+from tools.scope import attach as attach_scope
 from tools.settings import settings
 from tools.tls_adapter import get_tls12_adapter
 
@@ -44,4 +45,4 @@ def build_session(args=None) -> requests.Session:
 
     _orig_send = sess.send
     sess.send = _patched_send
-    return sess
+    return attach_scope(sess)

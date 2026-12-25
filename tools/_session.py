@@ -2,6 +2,7 @@ from typing import Optional
 
 import requests
 
+from tools.scope import attach as attach_scope
 from tools.settings import settings
 from tools.tls_adapter import TLS12Adapter
 
@@ -34,4 +35,4 @@ def make_session(verify: Optional[bool] = None, retry_total: int = 2) -> request
     sess.headers["User-Agent"] = settings.user_agent
     sess.mount("http://", _build_http_adapter(total=retry_total))
     sess.mount("https://", _build_http_adapter(total=retry_total))
-    return sess
+    return attach_scope(sess)

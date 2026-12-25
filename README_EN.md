@@ -1,6 +1,6 @@
 <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00FF88&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.1;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+98+CLI+Commands">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00A67E&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.1;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+98+CLI+Commands" alt="aimy-skill typing banner">
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00FF88&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.2;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+101+CLI+Commands">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=36&pause=1000&color=00A67E&center=true&vCenter=true&width=700&lines=aimy-skill+v3.8.2;AI-Ready+Penetration+Test+Kit;149+Modules+%C2%B7+101+CLI+Commands" alt="aimy-skill typing banner">
   </picture>
 
 <h1 align="center">🚀 aimy-skill</h1>
@@ -13,7 +13,7 @@
 
 <p><strong>Maintenance status: actively maintained.</strong></p>
 
-<p>Current version v3.8.1: new exploit chain — upload bypass → WebShell verified execution, SQLi → file read/write &amp; command execution. Issues and PRs are welcome.</p>
+<p>Current version v3.8.2: new <code>lfi-rce</code> / <code>ssti-rce</code> exploitation chains, <code>intranet</code> mapping, and global scope allowlisting (<code>--scope</code>). Issues and PRs are welcome.</p>
 
 <div align="center">
     <a href="https://aimy-skill.netlify.app/"><b>🌐 Website</b></a> •
@@ -27,12 +27,12 @@
 <br>
 
 <div align="center">
-    <img src="https://img.shields.io/badge/version-3.8.1-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
+    <img src="https://img.shields.io/badge/version-3.8.2-00A67E?style=for-the-badge&logo=semver&logoColor=white" alt="version">
     <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="python">
     <img src="https://img.shields.io/badge/modules-149-orange?style=for-the-badge" alt="modules">
     <img src="https://img.shields.io/badge/skills-104-8B5CF6?style=for-the-badge" alt="skills">
     <img src="https://img.shields.io/badge/license-MIT-red?style=for-the-badge" alt="license">
-    <img src="https://img.shields.io/badge/tests-3016-22C55E?style=for-the-badge" alt="tests">
+    <img src="https://img.shields.io/badge/tests-3134-22C55E?style=for-the-badge" alt="tests">
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-64748B?style=for-the-badge" alt="os">
   </div>
 
@@ -96,7 +96,7 @@ Or build and install the wheel directly (payload seeds and the CMS vulnerability
 
 ```bash
 python -m build --wheel
-pip install dist/aimy_skill-3.8.1-py3-none-any.whl
+pip install dist/aimy_skill-3.8.2-py3-none-any.whl
 ```
 
 After installing, run the capability check to confirm dependencies, Kali, Playwright, OOB and directory permissions:
@@ -175,6 +175,9 @@ chain           Exploit-chain composition
 
 ```
 sqli-weaponize  SQL injection data extraction
+sqli-rce        SQLi to file read/write and command execution
+lfi-rce         LFI to file read and RCE verification
+ssti-rce        SSTI engine fingerprinting and RCE verification
 ssrf-pwn        SSRF cloud metadata + file read
 ssrf-lateral    SSRF lateral movement
 deser-weaponize Deserialization payload generation
@@ -264,7 +267,7 @@ aimy-skill offers two output modes, switchable with the `--mode` flag or the `AI
                     └──────┬───────┘
                            │
                     ┌──────▼───────┐
-                    │   CLI entry   │   ← 98 commands · data-driven dispatch
+                    │   CLI entry   │   ← 101 commands · data-driven dispatch
                     │  (main.py)   │
                     └──────┬───────┘
                            │
@@ -300,7 +303,7 @@ aimy-skill offers two output modes, switchable with the `--mode` flag or the `AI
 
 ### 🧩 Core engines
 
-> **v3.8.1 exploit chain**: detection answers "is there a hole"; the new `upload-shell` and `sqli-rce` commands answer "can you get in". Every claim is proven with an oracle, never by status code — file reads need file content, file writes must be fetched back over HTTP, command execution needs a timing proof. See `CHANGELOG.md` for the full history (v3.2–v3.5.1: blind-injection upgrades, weaponization, per-DBMS payload libraries, second-order SQLi, NoSQL blind extraction, ReDoS detection, and more).
+> **v3.8.2 exploitation chains**: detection answers "is there a hole"; `upload-shell`, `sqli-rce`, `lfi-rce` and `ssti-rce` answer "can you get in". Every claim is proven with an oracle, never by status code — file reads need file content, file writes must be fetched back over HTTP, command execution needs an execution proof. See `CHANGELOG.md` for the full history.
 
 | Module                          | Highlights                                                                                                              |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -334,7 +337,7 @@ aimy-skill offers two output modes, switchable with the `--mode` flag or the `AI
 
 | Role                      | Value                                            |
 | ------------------------- | ------------------------------------------------ |
-| **Pentesters**      | 98 commands covering the full attack chain, automated reporting |
+| **Pentesters**      | 101 commands covering the full attack chain, automated reporting |
 | **AI Agent developers** | Unified interface + JSON output + 104 skills, plug and play |
 | **Security researchers** | Deep weaponization modules + WAF bypass engine  |
 | **CTF players**     | Full-chain toolkit for fast vulnerability verification |

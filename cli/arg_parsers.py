@@ -141,6 +141,18 @@ _GLOBAL_ARG_SPECS: List[Tuple[Tuple[str, ...], Dict[str, Any]]] = [
     (("--kali-pass",), {"default": "", "help": "Kali SSH 密码"}),
     (("--kali-key",), {"default": "", "help": "Kali SSH 私钥路径"}),
     (("--kali-local",), {"action": "store_true", "help": "本地 Kali 模式 (直接用本机工具)"}),
+    (
+        ("--scope",),
+        {
+            "default": "",
+            "help": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+        },
+    ),
+    (("--scope-file",), {"default": "", "help": "作用域白名单文件(每行一条, # 注释)"}),
+    (
+        ("--allow-private",),
+        {"action": "store_true", "help": "允许作用域内主机解析到内网/回环地址(内网测试用)"},
+    ),
 ]
 
 
@@ -175,6 +187,7 @@ def build_parser(dispatchers: dict) -> argparse.ArgumentParser:
         cmd_fuzz,
         cmd_fuzz_engine,
         cmd_idor,
+        cmd_intranet,
         cmd_kali,
         cmd_leak_scan,
         cmd_list,
@@ -563,6 +576,38 @@ def build_parser(dispatchers: dict) -> argparse.ArgumentParser:
     p.add_argument("--dbms", default="mysql", choices=["mysql", "mssql", "postgresql"])
     p.set_defaults(func=dispatchers["sqli-rce"])
 
+    p = sub.add_parser(
+        "lfi-rce",
+        help="LFI→文件读取/日志投毒/data:///pearcmd/expect→RCE 验证",
+    )
+    _add_url_arg(p, default_param="file")
+    p.add_argument(
+        "--mode",
+        default="auto",
+        choices=["auto", "read", "rce", "log", "environ", "data", "pearcmd", "expect"],
+        help="利用方向",
+    )
+    p.add_argument("--path", default="/etc/passwd", help="读取的绝对路径")
+    p.add_argument(
+        "--exec-cmd", dest="exec_cmd", default="", help="命中后执行的命令(默认只回显 marker)"
+    )
+    p.set_defaults(func=dispatchers["lfi-rce"])
+
+    p = sub.add_parser(
+        "ssti-rce",
+        help="SSTI→随机算术探针确认→多引擎RCE marker验证",
+    )
+    _add_url_arg(p, default_param="name")
+    p.add_argument(
+        "--exec-cmd", dest="exec_cmd", default="", help="命中后执行的命令(默认只回显 marker)"
+    )
+    p.add_argument(
+        "--engine",
+        default="",
+        help="限定模板引擎(jinja2/twig/freemarker/velocity/spel/thymeleaf/smarty/mako/erb/ejs/nunjucks/pug/tornado)",
+    )
+    p.set_defaults(func=dispatchers["ssti-rce"])
+
     p = sub.add_parser("web-cache", help="Web缓存反解/投毒检测")
     p.add_argument("url")
     p.set_defaults(func=dispatchers["web-cache"])
@@ -852,6 +897,40 @@ def build_parser(dispatchers: dict) -> argparse.ArgumentParser:
     p.add_argument("--unauth", action="store_true", help="对发现的数据库/中间件端口联动未授权检测")
     p.set_defaults(func=cmd_batch_recon)
 
+    p = sub.add_parser("intranet", help="内网测绘(网段/主机发现→端口→服务指纹→Web探测, 内网测试用)")
+    p.add_argument(
+        "targets",
+        nargs="*",
+        default=[],
+        help="目标: IP / CIDR / IP范围(192.168.1.1-20) / 主机名, 可多个; 缺省用本机网段",
+    )
+    p.add_argument("--targets-file", default="", help="目标列表文件(每行一个 IP/CIDR/范围/主机名)")
+    p.add_argument(
+        "--ports", default="", help="自定义端口: 22,80,445 或 8000-8100 (优先于 --preset)"
+    )
+    p.add_argument(
+        "--preset",
+        default="common",
+        choices=["common", "top", "web", "db", "ad"],
+        help="端口预设: common/top/web/db/ad",
+    )
+    p.add_argument("--no-discovery", action="store_true", help="跳过存活探测, 直接扫所有目标")
+    p.add_argument("--no-icmp", action="store_true", help="存活探测时跳过 ICMP ping")
+    p.add_argument("--no-tcp-discovery", action="store_true", help="存活探测时跳过 TCP 探测")
+    p.add_argument("--no-arp", action="store_true", help="跳过 ARP 表辅助发现")
+    p.add_argument("--no-banner", action="store_true", help="跳过服务指纹/banner 抓取")
+    p.add_argument("--no-web", action="store_true", help="跳过 Web 探测")
+    p.add_argument(
+        "--follow",
+        action="store_true",
+        help="对发现的未授权候选服务自动运行 unauth 只读二次验证",
+    )
+    p.add_argument("--threads", type=int, default=200, help="并发线程数")
+    p.add_argument("--connect-timeout", type=float, default=1.0, help="端口连接/指纹超时秒数")
+    p.add_argument("--web-timeout", type=float, default=3.0, help="Web 探测超时秒数")
+    p.add_argument("--max-hosts", type=int, default=1024, help="展开后最大主机数上限")
+    p.set_defaults(func=cmd_intranet)
+
     # ---- kali sub-command ----
     pk = sub.add_parser("kali", help="Kali Linux 工具调用 (需配置 --kali-host/--kali-local)")
     ksub = pk.add_subparsers(dest="kali_command", required=True)
@@ -1057,6 +1136,27 @@ def validate_args(args) -> None:
                 raise InvalidArgumentError("Invalid port number: %s" % p)
     if args.command == "dirfuzz" and args.wordlist and not os.path.isfile(args.wordlist):
         raise InvalidArgumentError("Wordlist file not found: %s" % args.wordlist)
+    if args.command == "intranet":
+        from tools.intranet import expand_ports, validate_target_specs
+
+        tokens = list(getattr(args, "targets", []) or [])
+        targets_file = getattr(args, "targets_file", "") or ""
+        if targets_file:
+            if not os.path.isfile(targets_file):
+                raise InvalidArgumentError("Targets file not found: %s" % targets_file)
+            try:
+                with open(targets_file, encoding="utf-8") as handle:
+                    for line in handle:
+                        line = line.split("#", 1)[0].strip()
+                        if line:
+                            tokens.append(line)
+            except OSError as e:
+                raise InvalidArgumentError("Cannot read targets file: %s" % e) from e
+        try:
+            validate_target_specs(tokens, max_hosts=getattr(args, "max_hosts", 1024))
+            expand_ports(getattr(args, "ports", ""), getattr(args, "preset", "common"))
+        except ValueError as e:
+            raise InvalidArgumentError(str(e)) from e
 
     if args.kali_local:
         init_kali_local()

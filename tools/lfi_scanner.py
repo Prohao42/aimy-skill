@@ -3,6 +3,7 @@ import binascii
 import os
 import re
 from typing import Dict, List, Optional
+from urllib.parse import quote
 
 import requests
 
@@ -81,6 +82,17 @@ def _base64_disclosure(text: str) -> bool:
 
 def _looks_like_session_data(text: str) -> bool:
     return bool(re.search(r"\|\w+:\d+:\"", text) or "LFI_TEST" in text)
+
+
+def _normalize_for_payload(text: str, payload: str) -> str:
+    normalized = text or ""
+    variants = [payload, quote(payload, safe="")]
+    if "/" in payload:
+        variants.append(payload.replace("/", r"\/"))
+    for variant in variants:
+        if variant:
+            normalized = re.sub(re.escape(variant), "", normalized, flags=re.I)
+    return re.sub(r"\s+", " ", normalized).strip()
 
 
 class LFIScanner:
@@ -188,11 +200,32 @@ class LFIScanner:
 
     def check_proc_fd_bruteforce(self, url: str, param: str) -> List[Dict]:
         results = []
+        baseline_payload = "/proc/self/fd/aimy_probe_%s" % os.urandom(6).hex()
+        baseline = None
+        try:
+            base_resp = self.sess.get(build_url(url, param, baseline_payload), timeout=self.timeout)
+            baseline = _normalize_for_payload(base_resp.text, baseline_payload)
+        except Exception as e:
+            logger.debug("lfi fd baseline: %s", e)
+        if baseline is None:
+            return results
+
         for fd_path in PROC_FD_PATHS:
             try:
                 r = self.sess.get(build_url(url, param, fd_path), timeout=self.timeout)
-                if len(r.text) > 50:
-                    results.append({"fd": fd_path, "size": len(r.text), "status": r.status_code})
+                normalized = _normalize_for_payload(r.text, fd_path)
+                if len(normalized) < 16:
+                    continue
+                if baseline is not None and normalized == baseline:
+                    continue
+                results.append(
+                    {
+                        "fd": fd_path,
+                        "size": len(r.text),
+                        "status": r.status_code,
+                        "evidence": normalized[:80],
+                    }
+                )
             except Exception as e:
                 logger.debug("lfi fd %s: %s", fd_path, e)
         return results
@@ -201,12 +234,38 @@ class LFIScanner:
         results = []
         sid = session_id or self.sess.cookies.get("PHPSESSID") or "sess_" + os.urandom(8).hex()
         unique_paths = list(dict.fromkeys(SESSION_POISON_PATHS))
+        baseline_payload = "/tmp/aimy_missing_%s" % os.urandom(6).hex()
+        baseline = None
+        baseline_looks_like_session = False
+        try:
+            base_resp = self.sess.get(build_url(url, param, baseline_payload), timeout=self.timeout)
+            baseline = _normalize_for_payload(base_resp.text, baseline_payload)
+            baseline_looks_like_session = _looks_like_session_data(base_resp.text or "")
+        except Exception as e:
+            logger.debug("lfi session baseline: %s", e)
+
         for sess_path_tpl in unique_paths:
             try:
                 payload = sess_path_tpl % sid
                 r = self.sess.get(build_url(url, param, payload), timeout=self.timeout)
-                if _looks_like_session_data(r.text):
-                    results.append({"session_path": payload, "size": len(r.text)})
+                text = r.text or ""
+                if not _looks_like_session_data(text):
+                    continue
+                if baseline_looks_like_session:
+                    continue
+                normalized = _normalize_for_payload(text, payload)
+                if len(normalized) < 8:
+                    continue
+                if baseline is not None and normalized == baseline:
+                    continue
+                results.append(
+                    {
+                        "session_path": payload,
+                        "size": len(text),
+                        "status": r.status_code,
+                        "evidence": normalized[:80],
+                    }
+                )
             except Exception as e:
                 logger.debug("lfi session poison %s: %s", sess_path_tpl, e)
         return results

@@ -53,6 +53,107 @@ def _render_arith(text):
     return _ARITH.sub(lambda m: str(int(m.group(1)) * int(m.group(2))), text)
 
 
+def _run_php_marker(code):
+    """Simulate executing one of the PHP marker payloads used by lfi-rce."""
+    start_m = re.search(r"echo 'AIMY_S_'\.'([0-9a-f]+)'", code)
+    if not start_m:
+        return None
+    out = "AIMY_S_" + start_m.group(1)
+    cmd_m = re.search(r"base64_decode\('([A-Za-z0-9+/=]+)'\)", code)
+    if cmd_m:
+        try:
+            cmd = base64.b64decode(cmd_m.group(1)).decode("utf-8", errors="replace")
+        except Exception:
+            cmd = ""
+        if cmd:
+            out += "\nuid=1000(aimy)\n"
+    end_m = re.search(r"echo 'AIMY_E_'\.'([0-9a-f]+)'", code)
+    if end_m:
+        out += "AIMY_E_" + end_m.group(1)
+    return out
+
+
+def _lfi_rce_body(value):
+    code = value
+    if value.startswith("data://text/plain;base64,"):
+        try:
+            code = base64.b64decode(value.split(",", 1)[1]).decode("utf-8", errors="replace")
+        except Exception:
+            return "not found"
+    elif value.startswith("data://text/plain,"):
+        code = value.split(",", 1)[1]
+    if "echo 'AIMY_S_'" in code:
+        return _run_php_marker(code)
+    if value.startswith("expect://"):
+        cmd = value[len("expect://") :]
+        if cmd.startswith("printf AIMY_S_%s "):
+            return "AIMY_S_" + cmd.rsplit(" ", 1)[-1]
+        if cmd == "id":
+            return "uid=1000(aimy)"
+        return "ran:" + cmd
+    if "etc/passwd" in value:
+        return "root:x:0:0:root:/root:/bin/bash"
+    return "not found"
+
+
+def _extract_marker_command(text):
+    m = re.search(r"printf AIMY_S_%s [0-9a-f]+", text)
+    if not m:
+        return None
+    tail = text[m.start() :]
+    end = re.search(r"printf AIMY_E_%s [0-9a-f]+", tail)
+    if end:
+        return tail[: end.end()]
+    return m.group(0)
+
+
+def _run_marker_command(command):
+    start = re.search(r"printf AIMY_S_%s ([0-9a-f]+)", command)
+    if not start:
+        return None
+    out = "AIMY_S_" + start.group(1)
+    for part in (p.strip() for p in command.split(";")):
+        if not part or part.startswith("printf AIMY_S_%s ") or part.startswith("printf AIMY_E_%s "):
+            continue
+        if part == "id":
+            out += "\nuid=1000(aimy)\n"
+        elif part == "whoami":
+            out += "\naimy\n"
+        else:
+            out += "\nout:" + part + "\n"
+    end = re.search(r"printf AIMY_E_%s ([0-9a-f]+)", command)
+    if end:
+        out += "AIMY_E_" + end.group(1)
+    return out
+
+
+_ARITH_PROBES = (
+    r"\{\{\s*(\d+)\s*\*\s*(\d+)\s*\}\}",
+    r"\$\{\s*(\d+)\s*\*\s*(\d+)\s*\}",
+    r"#\{\s*(\d+)\s*\*\s*(\d+)\s*\}",
+    r"<%=\s*(\d+)\s*\*\s*(\d+)\s*%>",
+)
+
+
+def _ssti_rce_body(value):
+    for pat in _ARITH_PROBES:
+        m = re.search(pat, value)
+        if m:
+            return "Result: " + str(int(m.group(1)) * int(m.group(2)))
+    wrapped = re.search(r"echo,([A-Za-z0-9+/=]+)\}\|\{base64,-d\}\|\{bash\}", value)
+    if wrapped:
+        try:
+            decoded = base64.b64decode(wrapped.group(1)).decode("utf-8", errors="replace")
+        except Exception:
+            decoded = ""
+        command = _extract_marker_command(decoded)
+    else:
+        command = _extract_marker_command(value)
+    if command:
+        return _run_marker_command(command)
+    return "Hello"
+
+
 # Hardened lab: 25 endpoints (DVWA-style + obfuscation/context/POST contracts)
 # /sqli_error   : error-based SQLi (MySQL)
 # /sqli_bool    : boolean-blind SQLi
@@ -233,6 +334,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, "Result: 49")
             return self._send(200, "Hello")
 
+        if p == "/ssti_rce":
+            return self._send(200, _ssti_rce_body(v))
+
+        if p == "/clean_ssti_rce":
+            return self._send(200, "Hello")
+
         if p == "/ssti_alt":
             if "${7*7}" in v or "#{7*7}" in v:
                 return self._send(200, "Result: 49")
@@ -243,6 +350,12 @@ class H(BaseHTTPRequestHandler):
         if p == "/lfi":
             if "etc/passwd" in v:
                 return self._send(200, "root:x:0:0:root:/root:/bin/bash")
+            return self._send(200, "not found")
+
+        if p == "/lfi_rce":
+            return self._send(200, _lfi_rce_body(v))
+
+        if p == "/clean_lfi_rce":
             return self._send(200, "not found")
 
         if p == "/lfi_hardened":

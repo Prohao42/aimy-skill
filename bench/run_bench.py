@@ -30,12 +30,14 @@ from tools import (  # noqa: E402
     cmdi_detector,
     deserialization_detector,
     jwt_detector,
+    lfi_rce,  # noqa: E402
     lfi_scanner,
     nosqli_detector,
     open_redirect,  # noqa: E402
     sql_injection,
     ssrf_detector,
     ssti_detector,
+    ssti_rce,  # noqa: E402
     upload_shell,  # noqa: E402
     xss_detector,
 )
@@ -49,7 +51,9 @@ DETECTORS = {
     "xss": xss_detector.check,
     "cmdi": cmdi_detector.check,
     "lfi": lfi_scanner.check,
+    "lfi_rce": lfi_rce.check,
     "ssti": ssti_detector.check,
+    "ssti_rce": ssti_rce.check,
     "nosqli": nosqli_detector.check,
     "ssrf": ssrf_detector.check,
     "jwt": jwt_detector.check,
@@ -68,7 +72,9 @@ BENIGN_VALUE = {
     "xss": "hello",
     "cmdi": "127.0.0.1",
     "lfi": "include.php",
+    "lfi_rce": "include.php",
     "ssti": "world",
+    "ssti_rce": "world",
     "nosqli": "1",
     "ssrf": "http://example.com/",
     "jwt": "1",

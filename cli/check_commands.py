@@ -291,6 +291,29 @@ COMMAND_SPECS: Dict[str, CheckSpec] = {
             "dbms": "dbms",
         },
     ),
+    "lfi-rce": CheckSpec(
+        "tools.lfi_rce",
+        "check",
+        args=["url", "param"],
+        kwargs={
+            "sess": _SESS,
+            "timeout": "timeout",
+            "mode": "mode",
+            "path": "path",
+            "exec_cmd": "exec_cmd",
+        },
+    ),
+    "ssti-rce": CheckSpec(
+        "tools.ssti_rce",
+        "check",
+        args=["url", "param"],
+        kwargs={
+            "sess": _SESS,
+            "timeout": "timeout",
+            "exec_cmd": "exec_cmd",
+            "engine": "engine",
+        },
+    ),
     "pointscan": CheckSpec(
         "tools.point_scan",
         "check",

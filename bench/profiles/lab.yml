@@ -57,3 +57,9 @@ cases:
   # --- upload -> webshell: bypass matrix + marker proof of execution ---
   - {name: upload_shell, vuln_class: upload_shell, level: any, path: /upload, param: file, expected: true, method: POST, note: "php 上传后 GET 回 marker, 才算拿到访问"}
   - {name: clean_upload, vuln_class: upload_shell, level: any, path: /upload_strict, param: file, expected: false, method: POST, note: "仅接受图片扩展名, 必须 TN"}
+
+  # --- LFI/SSTI -> RCE proof: random marker must be returned by execution ---
+  - {name: lfi_rce, vuln_class: lfi_rce, level: any, path: /lfi_rce, param: file, expected: true, note: "data:// 包装器回显随机 marker"}
+  - {name: clean_lfi_rce, vuln_class: lfi_rce, level: any, path: /clean_lfi_rce, param: file, expected: false, note: "不包含也不执行, 必须 TN"}
+  - {name: ssti_rce, vuln_class: ssti_rce, level: any, path: /ssti_rce, param: name, expected: true, note: "随机算术确认并回显 RCE marker"}
+  - {name: clean_ssti_rce, vuln_class: ssti_rce, level: any, path: /clean_ssti_rce, param: name, expected: false, note: "原样返回不求值, 必须 TN"}

@@ -1,5 +1,46 @@
 # Changelog
 
+## [3.8.2] - 2026-12-25
+
+### 主要变更
+- **安全与质量修复（自 v3.8.1 合并）**: `challenge` 的 slowAES 求解改为纯 Python 实现，不再执行目标 JS；
+  MCP 默认排除 `kali-exec` / `kali-msfconsole` / `kali-autoexploit` 本地执行工具，需 `AIMY_MCP_ALLOW_LOCAL_EXEC=1` 显式放行；
+  `cms-fingerprint` 增加 catch-all 页面识别，降低软 404 误报；补充英文 README。
+- **新增 `intranet` 命令（`tools/intranet.py`）**: 内网测绘一条命令完成：
+  目标解析（单 IP / CIDR / `a.b.c.1-20` 范围 / 主机名，`--targets-file`）→
+  主机发现（ICMP + TCP + ARP，本机网段自动识别）→ 端口扫描 →
+  服务指纹（Redis/Memcached/MySQL/SSH/FTP/HTTP/HTTPS/Docker/ES 等，
+  标出未授权候选与风险等级）→ Web 探测（标题、Server、登录表单识别）。
+  支持 `--preset common|top|web|db|ad`、`--no-discovery/--no-web/--no-banner`、`--max-hosts` 预算控制。
+  每台主机附带 `next_actions`（指向 `unauth` / `domain` / `quickscan` / `weakpass` / `kali` 的具体参数与优先级），
+  `--follow` 可自动对发现的中间件端口运行 `unauth` 只读验证并把结果写入 `follow`。
+- **作用域白名单接入 CLI 与 MCP（`tools/scope.py`）**: 全局参数 `--scope` / `--scope-file` / `--allow-private`，
+  命中失败统一返回 `code=scope_denied`、退出码 4；managed session 强制校验重定向 URL；
+  公网主机名解析到私网默认拒绝（防 DNS rebinding，`--allow-private` 或显式私网条目放行）。
+- **增强 `tools/internal_scan.py` 本机网段识别**: 解析 Windows `ipconfig`、Linux `ip -4 addr` 与 `ifconfig` 输出，
+  跳过 loopback/link-local/docker/veth 等虚拟接口。
+- **新增 `lfi-rce` 命令（`tools/lfi_rce.py`）**: LFI → 文件读取 / RCE 验证。
+  支持 `auto|read|rce|log|environ|data|pearcmd|expect` 模式、跨目录读取与 `php://filter` base64 读取；
+  RCE 依次验证日志投毒、`data://`、`pearcmd.php config-create`、`expect://`、`/proc/self/environ`，
+  用随机 PHP marker 证明实际执行；`--exec-cmd` 可带命令输出（system/shell_exec/passthru/exec 回退）。
+- **新增 `ssti-rce` 命令（`tools/ssti_rce.py`）**: 随机算术探针（排除静态页面与反射）确认模板求值，
+  识别 Jinja2/Mako/Tornado/Twig/Smarty/ERB/EJS/Nunjucks/Pug/Freemarker/Velocity/SpEL/Thymeleaf，
+  再投递对应 RCE payload 并用随机 marker 证明执行；`--engine` 可指定引擎，Java 引擎自动走 `Runtime.exec` 包装。
+- **清理弱证据误报**:
+  `lfi_scanner` 的 `/proc/self/fd` 与 session 文件投毒检测加入不存在路径 baseline 对比并排除 payload 反射，
+  baseline 请求失败时不再盲目报出；`ssrf_pwn` 的文件读取与云元数据检测改为真实签名/证据模式门控，
+  收紧 `CLOUD_EVIDENCE` 并新增 DigitalOcean、Alibaba 元数据特征。
+- **内置靶场与基准补齐**: `lab_server.py` 新增 `/lfi_rce`、`/clean_lfi_rce`、`/ssti_rce`、`/clean_ssti_rce`；
+  `bench/run_bench.py` 与 `bench/profiles/lab.yml` 接入两类新命令（4 个正负用例）。
+- **`data/tools.json` 重新导出**: 101 条命令 + 22 个全局参数。
+
+### 验证
+- `tests/test_scope.py` 20 用例、`tests/test_intranet.py` 29 用例、`tests/test_lfi_rce.py` 14 用例、
+  `tests/test_ssti_rce.py` 9 用例新增并通过；`tests/test_lfi_scanner.py` 与 `tests/test_ssrf_coverage.py` 按新语义更新。
+- 全量 `python -m pytest -q`: **3134 passed, 1 skipped**，覆盖率 **83.98%**；`ruff check`、`ruff format --check` 全通过；
+  `mypy tools/ engine/ cli/ main.py`（183 文件）与 `mypy aimy_mcp` 通过，`bandit -lll` 无告警。
+- 内置靶场 **43 用例 · 28 TP / 15 TN / 0 FP / 0 FN**，Precision 100%，Recall 100%。
+
 ## [3.8.1] - 2026-12-08
 
 渗透链版本：检测之后，补上"能不能进"。

@@ -10,6 +10,9 @@ from tools.output import begin_context, end_context, progress, set_format
 from tools.output import configure as _configure_output
 from tools.output import error as _error_output
 from tools.output import output as _output
+from tools.scope import ScopeDeniedError
+from tools.scope import apply as apply_scope
+from tools.scope import reset as reset_scope
 from tools.settings import settings
 from tools.version import __version__
 
@@ -643,6 +646,36 @@ def cmd_batch_recon(args):
     _output(r)
 
 
+def cmd_intranet(args):
+    from tools import intranet
+
+    targets = list(getattr(args, "targets", []) or [])
+    targets_file = getattr(args, "targets_file", "") or ""
+    if targets_file:
+        with open(targets_file, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    targets.append(line)
+    result = intranet.run(
+        targets=targets,
+        ports=getattr(args, "ports", ""),
+        preset=getattr(args, "preset", "common"),
+        threads=getattr(args, "threads", 200),
+        connect_timeout=getattr(args, "connect_timeout", 1.0),
+        web_timeout=getattr(args, "web_timeout", 3.0),
+        max_hosts=getattr(args, "max_hosts", 1024),
+        discovery=not getattr(args, "no_discovery", False),
+        icmp=not getattr(args, "no_icmp", False),
+        tcp_discovery=not getattr(args, "no_tcp_discovery", False),
+        arp=not getattr(args, "no_arp", False),
+        banner=not getattr(args, "no_banner", False),
+        web=not getattr(args, "no_web", False),
+        follow=bool(getattr(args, "follow", False)),
+    )
+    _output(result)
+
+
 def cmd_unauth(args):
     from tools.unauth_scan import check as unauth_check
 
@@ -1016,11 +1049,19 @@ def main():
 
     try:
         validate_args(args)
-        args.func(args)
+        _, scope_token = apply_scope(args, require=False)
+        try:
+            args.func(args)
+        finally:
+            reset_scope(scope_token)
     except InvalidArgumentError as e:
         logger.error("Invalid arguments for '%s': %s", args.command, e)
         _error_output(str(e), code="invalid_args", command=args.command)
         sys.exit(2)
+    except ScopeDeniedError as e:
+        logger.error("Scope denied for '%s': %s", args.command, e)
+        _error_output(str(e), code="scope_denied", command=args.command)
+        sys.exit(4)
     except requests.exceptions.Timeout:
         logger.error("Command '%s' timed out", args.command)
         _error_output("timeout", code="timeout", command=args.command)

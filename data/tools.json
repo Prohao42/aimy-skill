@@ -147,6 +147,27 @@
       "required": false,
       "description": "本地 Kali 模式 (直接用本机工具)",
       "default": false
+    },
+    {
+      "name": "scope",
+      "type": "string",
+      "required": false,
+      "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+      "default": ""
+    },
+    {
+      "name": "scope_file",
+      "type": "string",
+      "required": false,
+      "description": "作用域白名单文件(每行一条, # 注释)",
+      "default": ""
+    },
+    {
+      "name": "allow_private",
+      "type": "boolean",
+      "required": false,
+      "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+      "default": false
     }
   ],
   "commands": [
@@ -312,6 +333,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -481,6 +523,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.auth_bypass",
@@ -641,6 +704,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -803,6 +887,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.auth_bypass",
@@ -963,6 +1068,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -1125,6 +1251,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.auth_bypass",
@@ -1285,6 +1432,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -1531,6 +1699,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -1739,6 +1928,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -1919,6 +2129,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -2085,6 +2316,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -2250,6 +2502,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -2418,6 +2691,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -2623,6 +2917,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -2796,6 +3111,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -2961,6 +3297,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -3130,6 +3487,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.cross_validator",
@@ -3298,6 +3676,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.cross_validator",
@@ -3458,6 +3857,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -3640,6 +4060,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -3819,6 +4260,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.cmdi_detector",
@@ -3988,6 +4450,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -4153,6 +4636,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -4320,6 +4824,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.constraint_graph",
@@ -4480,6 +5005,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -4656,6 +5202,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.crawler",
@@ -4823,6 +5390,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -5012,6 +5600,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -5192,6 +5801,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -5356,6 +5986,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -5525,6 +6176,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.deser_weaponizer",
@@ -5692,6 +6364,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -5868,6 +6561,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -6020,6 +6734,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -6179,6 +6914,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -6383,6 +7139,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -6548,6 +7325,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -6723,6 +7521,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -6904,6 +7723,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -7062,6 +7902,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -7223,6 +8084,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -7391,6 +8273,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -7606,6 +8509,313 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
+        }
+      ]
+    },
+    {
+      "name": "intranet",
+      "description": "内网测绘(网段/主机发现→端口→服务指纹→Web探测, 内网测试用)",
+      "parameters": [
+        {
+          "name": "targets",
+          "type": "string",
+          "required": false,
+          "description": "目标: IP / CIDR / IP范围(192.168.1.1-20) / 主机名, 可多个; 缺省用本机网段",
+          "default": []
+        },
+        {
+          "name": "targets_file",
+          "type": "string",
+          "required": false,
+          "description": "目标列表文件(每行一个 IP/CIDR/范围/主机名)",
+          "default": ""
+        },
+        {
+          "name": "ports",
+          "type": "string",
+          "required": false,
+          "description": "自定义端口: 22,80,445 或 8000-8100 (优先于 --preset)",
+          "default": ""
+        },
+        {
+          "name": "preset",
+          "type": "string",
+          "required": false,
+          "description": "端口预设: common/top/web/db/ad",
+          "choices": [
+            "common",
+            "top",
+            "web",
+            "db",
+            "ad"
+          ],
+          "default": "common"
+        },
+        {
+          "name": "no_discovery",
+          "type": "boolean",
+          "required": false,
+          "description": "跳过存活探测, 直接扫所有目标",
+          "default": false
+        },
+        {
+          "name": "no_icmp",
+          "type": "boolean",
+          "required": false,
+          "description": "存活探测时跳过 ICMP ping",
+          "default": false
+        },
+        {
+          "name": "no_tcp_discovery",
+          "type": "boolean",
+          "required": false,
+          "description": "存活探测时跳过 TCP 探测",
+          "default": false
+        },
+        {
+          "name": "no_arp",
+          "type": "boolean",
+          "required": false,
+          "description": "跳过 ARP 表辅助发现",
+          "default": false
+        },
+        {
+          "name": "no_banner",
+          "type": "boolean",
+          "required": false,
+          "description": "跳过服务指纹/banner 抓取",
+          "default": false
+        },
+        {
+          "name": "no_web",
+          "type": "boolean",
+          "required": false,
+          "description": "跳过 Web 探测",
+          "default": false
+        },
+        {
+          "name": "follow",
+          "type": "boolean",
+          "required": false,
+          "description": "对发现的未授权候选服务自动运行 unauth 只读二次验证",
+          "default": false
+        },
+        {
+          "name": "threads",
+          "type": "integer",
+          "required": false,
+          "description": "并发线程数",
+          "default": 200
+        },
+        {
+          "name": "connect_timeout",
+          "type": "number",
+          "required": false,
+          "description": "端口连接/指纹超时秒数",
+          "default": 1.0
+        },
+        {
+          "name": "web_timeout",
+          "type": "number",
+          "required": false,
+          "description": "Web 探测超时秒数",
+          "default": 3.0
+        },
+        {
+          "name": "max_hosts",
+          "type": "integer",
+          "required": false,
+          "description": "展开后最大主机数上限",
+          "default": 1024
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "description": "请求超时秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "ssl_verify",
+          "type": "boolean",
+          "required": false,
+          "description": "启用SSL证书验证(默认关闭)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "认证类型",
+          "choices": [
+            "form",
+            "api",
+            "basic",
+            ""
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_url",
+          "type": "string",
+          "required": false,
+          "description": "认证URL",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_user",
+          "type": "string",
+          "required": false,
+          "description": "认证用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_pass",
+          "type": "string",
+          "required": false,
+          "description": "认证密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_file",
+          "type": "string",
+          "required": false,
+          "description": "会话文件路径(.json)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "required": false,
+          "description": "会话ID(login后复用, 替代--session-file)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "description": "输出模式: rookie(详细说明) / veteran(简洁高价值)，默认由 AIMY_MODE 环境变量决定",
+          "choices": [
+            "rookie",
+            "veteran"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "输出格式: json/jsonl",
+          "choices": [
+            "json",
+            "jsonl"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "description": "请求间延迟秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "json",
+          "type": "boolean",
+          "required": false,
+          "description": "仅输出 JSON；进度/日志走 stderr，适合 AI Agent 与 CI",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false,
+          "description": "静默进度输出",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_host",
+          "type": "string",
+          "required": false,
+          "description": "Kali Linux SSH 主机地址",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_port",
+          "type": "integer",
+          "required": false,
+          "description": "Kali SSH 端口",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_user",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_pass",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_key",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 私钥路径",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_local",
+          "type": "boolean",
+          "required": false,
+          "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -7770,6 +8980,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -7937,6 +9168,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -8111,6 +9363,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -8289,6 +9562,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -8454,6 +9748,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -8621,9 +9936,239 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.lfi_scanner",
+      "func": "check"
+    },
+    {
+      "name": "lfi-rce",
+      "description": "LFI→文件读取/日志投毒/data:///pearcmd/expect→RCE 验证",
+      "parameters": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "param",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "default": "file"
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "description": "利用方向",
+          "choices": [
+            "auto",
+            "read",
+            "rce",
+            "log",
+            "environ",
+            "data",
+            "pearcmd",
+            "expect"
+          ],
+          "default": "auto"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": false,
+          "description": "读取的绝对路径",
+          "default": "/etc/passwd"
+        },
+        {
+          "name": "exec_cmd",
+          "type": "string",
+          "required": false,
+          "description": "命中后执行的命令(默认只回显 marker)",
+          "default": ""
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "description": "请求超时秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "ssl_verify",
+          "type": "boolean",
+          "required": false,
+          "description": "启用SSL证书验证(默认关闭)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "认证类型",
+          "choices": [
+            "form",
+            "api",
+            "basic",
+            ""
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_url",
+          "type": "string",
+          "required": false,
+          "description": "认证URL",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_user",
+          "type": "string",
+          "required": false,
+          "description": "认证用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_pass",
+          "type": "string",
+          "required": false,
+          "description": "认证密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_file",
+          "type": "string",
+          "required": false,
+          "description": "会话文件路径(.json)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "required": false,
+          "description": "会话ID(login后复用, 替代--session-file)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "输出格式: json/jsonl",
+          "choices": [
+            "json",
+            "jsonl"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "description": "请求间延迟秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "json",
+          "type": "boolean",
+          "required": false,
+          "description": "仅输出 JSON；进度/日志走 stderr，适合 AI Agent 与 CI",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false,
+          "description": "静默进度输出",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_host",
+          "type": "string",
+          "required": false,
+          "description": "Kali Linux SSH 主机地址",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_port",
+          "type": "integer",
+          "required": false,
+          "description": "Kali SSH 端口",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_user",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_pass",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_key",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 私钥路径",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_local",
+          "type": "boolean",
+          "required": false,
+          "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
+        }
+      ],
+      "module": "tools.lfi_rce",
       "func": "check"
     },
     {
@@ -8775,6 +10320,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -8929,6 +10495,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -9081,6 +10668,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -9240,6 +10848,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -9406,6 +11035,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -9575,6 +11225,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.open_redirect",
@@ -9743,6 +11414,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -9909,6 +11601,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -10102,6 +11815,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -10313,6 +12047,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -10479,6 +12234,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -10643,6 +12419,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -10820,6 +12617,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -10992,6 +12810,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -11172,6 +13011,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.race_condition",
@@ -11339,6 +13199,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -11514,6 +13395,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -11695,6 +13597,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.reverse_shell",
@@ -11863,6 +13786,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.saml_sso",
@@ -12029,6 +13973,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -12204,6 +14169,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -12383,6 +14369,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -12565,6 +14572,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.sqli_blind",
@@ -12739,6 +14767,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -12943,6 +14992,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.sqli_rce",
@@ -13110,6 +15180,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -13279,6 +15370,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.sqli_weaponizer",
@@ -13446,6 +15558,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -13615,6 +15748,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.ssrf_pwn",
@@ -13782,6 +15936,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -13951,9 +16126,233 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.ssti_detector",
+      "func": "check"
+    },
+    {
+      "name": "ssti-rce",
+      "description": "SSTI→随机算术探针确认→多引擎RCE marker验证",
+      "parameters": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "param",
+          "type": "string",
+          "required": false,
+          "description": "",
+          "default": "name"
+        },
+        {
+          "name": "exec_cmd",
+          "type": "string",
+          "required": false,
+          "description": "命中后执行的命令(默认只回显 marker)",
+          "default": ""
+        },
+        {
+          "name": "engine",
+          "type": "string",
+          "required": false,
+          "description": "限定模板引擎(jinja2/twig/freemarker/velocity/spel/thymeleaf/smarty/mako/erb/ejs/nunjucks/pug/tornado)",
+          "default": ""
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "description": "请求超时秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "ssl_verify",
+          "type": "boolean",
+          "required": false,
+          "description": "启用SSL证书验证(默认关闭)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "认证类型",
+          "choices": [
+            "form",
+            "api",
+            "basic",
+            ""
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_url",
+          "type": "string",
+          "required": false,
+          "description": "认证URL",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_user",
+          "type": "string",
+          "required": false,
+          "description": "认证用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "auth_pass",
+          "type": "string",
+          "required": false,
+          "description": "认证密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_file",
+          "type": "string",
+          "required": false,
+          "description": "会话文件路径(.json)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "required": false,
+          "description": "会话ID(login后复用, 替代--session-file)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "description": "输出模式: rookie(详细说明) / veteran(简洁高价值)，默认由 AIMY_MODE 环境变量决定",
+          "choices": [
+            "rookie",
+            "veteran"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "输出格式: json/jsonl",
+          "choices": [
+            "json",
+            "jsonl"
+          ],
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "description": "请求间延迟秒数",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "json",
+          "type": "boolean",
+          "required": false,
+          "description": "仅输出 JSON；进度/日志走 stderr，适合 AI Agent 与 CI",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false,
+          "description": "静默进度输出",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_host",
+          "type": "string",
+          "required": false,
+          "description": "Kali Linux SSH 主机地址",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_port",
+          "type": "integer",
+          "required": false,
+          "description": "Kali SSH 端口",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_user",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 用户名",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_pass",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 密码",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_key",
+          "type": "string",
+          "required": false,
+          "description": "Kali SSH 私钥路径",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "kali_local",
+          "type": "boolean",
+          "required": false,
+          "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
+        }
+      ],
+      "module": "tools.ssti_rce",
       "func": "check"
     },
     {
@@ -14139,6 +16538,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -14336,6 +16756,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.surface_matrix",
@@ -14519,6 +16960,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -14698,6 +17160,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -14884,6 +17367,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.second_order_verifier",
@@ -15050,6 +17554,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -15218,6 +17743,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -15408,6 +17954,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.weakpass",
@@ -15568,6 +18135,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -15773,6 +18361,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ]
@@ -15990,6 +18599,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -16170,6 +18800,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ]
     },
@@ -16328,6 +18979,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -16518,6 +19190,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.second_order_xss",
@@ -16686,6 +19379,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.xss_validator",
@@ -16853,6 +19567,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],
@@ -17042,6 +19777,27 @@
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
           "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
+          "default": "==SUPPRESS=="
         }
       ],
       "module": "tools.xss_detector",
@@ -17208,6 +19964,27 @@
           "type": "boolean",
           "required": false,
           "description": "本地 Kali 模式 (直接用本机工具)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "目标作用域白名单(逗号分隔: host / *.domain / CIDR / URL前缀); 设置后所有请求必须命中",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "scope_file",
+          "type": "string",
+          "required": false,
+          "description": "作用域白名单文件(每行一条, # 注释)",
+          "default": "==SUPPRESS=="
+        },
+        {
+          "name": "allow_private",
+          "type": "boolean",
+          "required": false,
+          "description": "允许作用域内主机解析到内网/回环地址(内网测试用)",
           "default": "==SUPPRESS=="
         }
       ],

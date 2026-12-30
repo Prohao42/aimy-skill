@@ -15,7 +15,7 @@
 
 <p>当前版本 v3.8.2：新增 <code>lfi-rce</code> / <code>ssti-rce</code> 利用链、内网测绘 <code>intranet</code> 与全局作用域白名单 <code>--scope</code>，并清理弱证据误报。欢迎提交 Issue / PR。</p>
 <div align="center">
-    <a href="https://aimy-skill.netlify.app/"><b>🌐 官网</b></a> •
+    <a href="https://aimy-wz.vercel.app/"><b>🌐 官网</b></a> •
     <a href="#-核心优势"><b>✨ 优势</b></a> •
     <a href="#-快速上手"><b>⚡ 快速上手</b></a> •
     <a href="#-命令速查"><b>📖 命令</b></a> •
@@ -364,7 +364,7 @@ pytest --cov=tools        # 覆盖率报告
 
 ## 🌐 项目宣传网站
 
-https://aimy-skill.netlify.app/   项目官网
+https://aimy-wz.vercel.app/   项目官网
 
 ---
 
